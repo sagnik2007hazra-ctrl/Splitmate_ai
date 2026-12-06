@@ -303,11 +303,18 @@
 
       const apiKey = localStorage.getItem("gemini_api_key");
       const prompt = `You are a smart student expense & commute parser for Indian college students (currency: INR ₹).
-Parse the following natural-language expense note into structured JSON.
+Parse the following natural-language expense note (which may be in English, Hinglish, or Bengali-English) into accurate structured JSON.
 Rules:
-1. Identify each expense item, its category (must be one of: "Commute", "Food", "Academics", "Hangouts", "Shopping", "Other"), numeric amount in INR, who paid (use "Me" for the speaker/first-person), and array of people splitting it (["Me"] if personal; normalize "me" to "Me").
-2. Provide concise, practical money-saving tips tailored to the parsed spending.
-3. Return ONLY valid JSON matching this exact schema (no markdown fences):
+1. Categories MUST be one of: "Commute", "Food", "Academics", "Hangouts", "Shopping", "Other".
+2. Calculate exact math:
+   - If a percentage tax/GST is mentioned (e.g., "5% gst" on 880 = 44), calculate it accurately and include it in the total amount (either inside the item's amount or as a clearly named tax/charges item so the sum of all items equals the exact total spend).
+   - Include delivery charges, platform fees, or extras in the total amount.
+3. Honor exclusions and item-specific splits strictly:
+   - If someone did NOT eat/drink/participate (e.g., "ananya ne nahi piya", "priya veg hai toh sirf 200 ka garlic bread", "riju nahi the"), EXCLUDE them from that item's "split_among" list.
+   - If someone ordered a specific item for a specific amount (e.g., Priya had ₹200 garlic bread and the rest was pizza for Me, Rohan, Ananya), split the sub-amounts accurately across the right people.
+4. Normalize speaker/first-person ("maine", "mujhe", "i", "me", "myself") to "Me", and capitalize names cleanly (e.g., "rohan" -> "Rohan").
+5. If two people split paying a single item equally (e.g., "150 maine aur rohan ne 50-50 diya"), create two entries or split the payment cleanly so total paid matches total spent.
+6. Return ONLY valid JSON matching this exact schema (no markdown fences):
 {
   "items": [{"item": "string", "category": "string", "amount": number, "paid_by": "string", "split_among": ["string"]}],
   "advice": "string"
@@ -384,6 +391,10 @@ Expense Note:
       return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
     }
 
+    function roundPaise(num) {
+      return Math.round((Number(num) || 0) * 100) / 100;
+    }
+
     function calculateExactSettlements(items) {
       const balances = {};
       const addBalance = (person, delta) => {
@@ -410,7 +421,7 @@ Expense Note:
       const creditors = [];
 
       Object.entries(balances).forEach(([person, net]) => {
-        const rounded = Math.round(net * 100) / 100;
+        const rounded = roundPaise(net);
         if (rounded < -0.01) {
           debtors.push({ person, amount: Math.abs(rounded) });
         } else if (rounded > 0.01) {
@@ -431,11 +442,11 @@ Expense Note:
           settlements.push({
             from: debtors[i].person,
             to: creditors[j].person,
-            amount: Math.round(transfer * 100) / 100
+            amount: roundPaise(transfer)
           });
         }
-        debtors[i].amount = Math.round((debtors[i].amount - transfer) * 100) / 100;
-        creditors[j].amount = Math.round((creditors[j].amount - transfer) * 100) / 100;
+        debtors[i].amount = roundPaise(debtors[i].amount - transfer);
+        creditors[j].amount = roundPaise(creditors[j].amount - transfer);
 
         if (debtors[i].amount < 0.01) i++;
         if (creditors[j].amount < 0.01) j++;
@@ -445,8 +456,8 @@ Expense Note:
     }
 
     function formatINR(num) {
-      const n = Number(num) || 0;
-      return Number.isInteger(Math.round(n * 100) / 100) ? `₹${Math.round(n)}` : `₹${n.toFixed(2)}`;
+      const n = roundPaise(num);
+      return Number.isInteger(n) ? `₹${n}` : `₹${n.toFixed(2)}`;
     }
 
     function formatSettlementText(from, to) {
@@ -461,6 +472,7 @@ Expense Note:
     function renderDashboard(data) {
       const items = (data.items || []).map(row => ({
         ...row,
+        amount: roundPaise(row.amount),
         paid_by: normalizePerson(row.paid_by || "Me"),
         split_among: (Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"]).map(normalizePerson)
       }));
@@ -484,6 +496,9 @@ Expense Note:
           myShareTotal += amt / splitList.length;
         }
       });
+
+      total = roundPaise(total);
+      myShareTotal = roundPaise(myShareTotal);
 
       document.getElementById("totalSpend").textContent = formatINR(total);
       document.getElementById("myShare").textContent = formatINR(myShareTotal);
@@ -533,11 +548,21 @@ Expense Note:
       document.getElementById("aiAdvice").textContent = data.advice || "Track daily transit and small canteen snacks consistently to save up to 20% each month.";
     }
 
+    function escapeCSV(val) {
+      return `"${String(val ?? "").replace(/"/g, '""')}"`;
+    }
+
     function downloadCSV() {
       if (!currentParsedData?.items) return;
       const rows = [["Item", "Category", "Amount (INR)", "Paid By", "Split Among"]];
       currentParsedData.items.forEach(i => {
-        rows.push([`"${i.item}"`, i.category, i.amount, i.paid_by, `"${(i.split_among || []).join(", ")}"`]);
+        rows.push([
+          escapeCSV(i.item),
+          escapeCSV(i.category),
+          roundPaise(i.amount),
+          escapeCSV(i.paid_by),
+          escapeCSV((i.split_among || []).join(", "))
+        ]);
       });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
       const link = document.createElement("a");
