@@ -191,10 +191,6 @@
             { item: "Printout & Lab File", category: "Academics", amount: 150, paid_by: "Sourav", split_among: ["Me", "Sourav"] },
             { item: "Bus Ticket Home", category: "Commute", amount: 25, paid_by: "Me", split_among: ["Me"] }
           ],
-          settlements: [
-            { from: "Ananya", to: "Me", amount: 120 },
-            { from: "Sourav", to: "Me", amount: 45 }
-          ],
           advice: "Commute accounts for 33% of today's spend (₹255), largely due to your ₹200 Metro smart card top-up which will cover multiple upcoming trips. Collecting ₹165 in pending canteen/lab splits from Ananya and Sourav recovers nearly 27% of your out-of-pocket cash today."
         }
       },
@@ -205,10 +201,6 @@
             { item: "Movie Tickets", category: "Hangouts", amount: 640, paid_by: "Me", split_among: ["Me", "Kabir"] },
             { item: "Burgers & Fries", category: "Food", amount: 420, paid_by: "Kabir", split_among: ["Me", "Kabir", "Riya"] },
             { item: "Shared Uber Cab", category: "Commute", amount: 270, paid_by: "Riya", split_among: ["Me", "Kabir", "Riya"] }
-          ],
-          settlements: [
-            { from: "Kabir", to: "Me", amount: 130 },
-            { from: "Riya", to: "Kabir", amount: 40 }
           ],
           advice: "Group hangout costs totaled ₹1,330, with your net share coming to ₹550. Splitting the Uber three ways saved ₹180 per person compared to solo rides—keep grouping return trips when heading back from late shows."
         }
@@ -315,13 +307,11 @@
         const prompt = `You are a smart student expense & commute parser for Indian college students (currency: INR ₹).
 Parse the following natural-language expense note into structured JSON.
 Rules:
-1. Identify each expense item, its category (must be one of: "Commute", "Food", "Academics", "Hangouts", "Shopping", "Other"), numeric amount in INR, who paid ("Me" if unspecified), and array of people splitting it (["Me"] if personal).
-2. Calculate simplified net settlements ("from" owes "to" "amount") so all debts are settled cleanly.
-3. Provide 2 concise, practical money-saving tips tailored to the parsed spending.
-4. Return ONLY valid JSON matching this exact schema (no markdown fences):
+1. Identify each expense item, its category (must be one of: "Commute", "Food", "Academics", "Hangouts", "Shopping", "Other"), numeric amount in INR, who paid (use "Me" for the speaker/first-person), and array of people splitting it (["Me"] if personal; normalize "me" to "Me").
+2. Provide concise, practical money-saving tips tailored to the parsed spending.
+3. Return ONLY valid JSON matching this exact schema (no markdown fences):
 {
   "items": [{"item": "string", "category": "string", "amount": number, "paid_by": "string", "split_among": ["string"]}],
-  "settlements": [{"from": "string", "to": "string", "amount": number}],
   "advice": "string"
 }
 
@@ -368,7 +358,6 @@ Expense Note:
       }
       return {
         items,
-        settlements: [],
         advice: "Demo Mode parsed your amounts locally! Add your free Google AI Studio key in the top-right ⚙️ settings to enable full Gemini AI multi-person splitting and deep budget insights."
       };
     }
@@ -382,13 +371,100 @@ Expense Note:
       spinner.classList.toggle("hidden", !isLoading);
     }
 
+    function normalizePerson(name) {
+      const cleaned = String(name || "Me").trim();
+      if (!cleaned) return "Me";
+      if (cleaned.toLowerCase() === "me" || cleaned.toLowerCase() === "myself" || cleaned.toLowerCase() === "i") {
+        return "Me";
+      }
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    }
+
+    function calculateExactSettlements(items) {
+      const balances = {};
+      const addBalance = (person, delta) => {
+        const key = normalizePerson(person);
+        balances[key] = (balances[key] || 0) + delta;
+      };
+
+      items.forEach(row => {
+        const amt = Number(row.amount) || 0;
+        if (amt <= 0) return;
+
+        const payer = normalizePerson(row.paid_by || "Me");
+        const rawSplit = Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"];
+        const splitList = rawSplit.map(normalizePerson);
+        const perPersonShare = amt / splitList.length;
+
+        addBalance(payer, amt);
+        splitList.forEach(person => {
+          addBalance(person, -perPersonShare);
+        });
+      });
+
+      const debtors = [];
+      const creditors = [];
+
+      Object.entries(balances).forEach(([person, net]) => {
+        const rounded = Math.round(net * 100) / 100;
+        if (rounded < -0.01) {
+          debtors.push({ person, amount: Math.abs(rounded) });
+        } else if (rounded > 0.01) {
+          creditors.push({ person, amount: rounded });
+        }
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const settlements = [];
+      let i = 0;
+      let j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const transfer = Math.min(debtors[i].amount, creditors[j].amount);
+        if (transfer >= 0.01) {
+          settlements.push({
+            from: debtors[i].person,
+            to: creditors[j].person,
+            amount: Math.round(transfer * 100) / 100
+          });
+        }
+        debtors[i].amount = Math.round((debtors[i].amount - transfer) * 100) / 100;
+        creditors[j].amount = Math.round((creditors[j].amount - transfer) * 100) / 100;
+
+        if (debtors[i].amount < 0.01) i++;
+        if (creditors[j].amount < 0.01) j++;
+      }
+
+      return settlements;
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return Number.isInteger(Math.round(n * 100) / 100) ? `₹${Math.round(n)}` : `₹${n.toFixed(2)}`;
+    }
+
+    function formatSettlementText(from, to) {
+      const isMeFrom = from.toLowerCase() === "me";
+      const isMeTo = to.toLowerCase() === "me";
+      const sender = isMeFrom ? "You" : escapeHtml(from);
+      const receiver = isMeTo ? "you" : escapeHtml(to);
+      const verb = isMeFrom ? "pay" : "pays";
+      return `<span class="font-semibold text-rose-300">${sender}</span> <span class="text-slate-400 mx-1">${verb}</span> <span class="font-semibold text-emerald-300">${receiver}</span>`;
+    }
+
     function renderDashboard(data) {
-      currentParsedData = data;
+      const items = (data.items || []).map(row => ({
+        ...row,
+        paid_by: normalizePerson(row.paid_by || "Me"),
+        split_among: (Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"]).map(normalizePerson)
+      }));
+      const settlements = calculateExactSettlements(items);
+      currentParsedData = { ...data, items, settlements };
+
       document.getElementById("emptyState").classList.add("hidden");
       document.getElementById("resultsDashboard").classList.remove("hidden");
-
-      const items = data.items || [];
-      const settlements = data.settlements || [];
 
       let total = 0;
       let myShareTotal = 0;
@@ -399,17 +475,17 @@ Expense Note:
         total += amt;
         catTotals[row.category] = (catTotals[row.category] || 0) + amt;
 
-        const splitList = Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"];
-        if (splitList.some(person => person.toLowerCase() === "me")) {
+        const splitList = row.split_among.length ? row.split_among : ["Me"];
+        if (splitList.includes("Me")) {
           myShareTotal += amt / splitList.length;
         }
       });
 
-      document.getElementById("totalSpend").textContent = `₹${Math.round(total)}`;
-      document.getElementById("myShare").textContent = `₹${Math.round(myShareTotal)}`;
+      document.getElementById("totalSpend").textContent = formatINR(total);
+      document.getElementById("myShare").textContent = formatINR(myShareTotal);
 
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-      document.getElementById("topCategory").textContent = sortedCats.length ? `${sortedCats[0][0]} (₹${Math.round(sortedCats[0][1])})` : "—";
+      document.getElementById("topCategory").textContent = sortedCats.length ? `${sortedCats[0][0]} (${formatINR(sortedCats[0][1])})` : "—";
 
       const settleEl = document.getElementById("settlementsList");
       if (settlements.length === 0) {
@@ -417,12 +493,8 @@ Expense Note:
       } else {
         settleEl.innerHTML = settlements.map(s => `
           <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
-            <div>
-              <span class="font-semibold text-rose-300">${escapeHtml(s.from)}</span>
-              <span class="text-slate-400 mx-1.5">pays</span>
-              <span class="font-semibold text-emerald-300">${escapeHtml(s.to)}</span>
-            </div>
-            <span class="font-bold text-sm text-white">₹${Math.round(s.amount)}</span>
+            <div>${formatSettlementText(s.from, s.to)}</div>
+            <span class="font-bold text-sm text-white">${formatINR(s.amount)}</span>
           </div>
         `).join("");
       }
@@ -434,7 +506,7 @@ Expense Note:
           <td class="py-2.5 pr-2"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px]">${escapeHtml(row.category)}</span></td>
           <td class="py-2.5 pr-2 text-slate-300">${escapeHtml(row.paid_by)}</td>
           <td class="py-2.5 pr-2 text-slate-400">${(row.split_among || ["Me"]).map(escapeHtml).join(", ")}</td>
-          <td class="py-2.5 text-right font-semibold text-white">₹${Math.round(row.amount)}</td>
+          <td class="py-2.5 text-right font-semibold text-white">${formatINR(row.amount)}</td>
         </tr>
       `).join("");
 
@@ -445,7 +517,7 @@ Expense Note:
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-slate-300 font-medium">${escapeHtml(cat)}</span>
-              <span class="text-slate-400">₹${Math.round(amt)} (${pct}%)</span>
+              <span class="text-slate-400">${formatINR(amt)} (${pct}%)</span>
             </div>
             <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full" style="width: ${pct}%"></div>
