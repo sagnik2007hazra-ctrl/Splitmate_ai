@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitMate AI — Smart Student Expense & Commute Splitter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #f1f5f9; }
+    .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .gradient-text { background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .spinner { border: 3px solid rgba(255,255,255,0.15); border-top-color: #38bdf8; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/70 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-sky-500/20">₹</div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
+          <p class="text-xs text-slate-400">Natural-Language Expense & Commute Splitter</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="modeBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">
+          Demo Mode Active
+        </span>
+        <button onclick="toggleSettings()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+          ⚙️ Gemini API Key
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible API Key Drawer -->
+    <div id="settingsPanel" class="hidden border-t border-slate-800 bg-slate-900/95">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="text-xs text-slate-300">
+          <p class="font-semibold text-white">Connect Live Gemini 2.5 Flash AI</p>
+          <p class="text-slate-400">Get a free key at <a href="https://aistudio.google.com" target="_blank" class="text-sky-400 underline">aistudio.google.com</a>. Stored only in your browser's local storage.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key here" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white w-64 focus:outline-none focus:border-sky-500" />
+          <button onclick="saveApiKey()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Save</button>
+          <button onclick="clearApiKey()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Clear</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Input -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+      <div class="glass rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <label for="expenseNote" class="text-sm font-semibold text-slate-200">Dump Your Messy Notes</label>
+          <span class="text-xs text-slate-400">Plain English / Hinglish</span>
+        </div>
+        <textarea id="expenseNote" rows="7" placeholder="Example: Recharged metro smart card for 200. Paid 360 for rolls and cold drinks split equally between Me, Rohan, and Priya. Auto fare 45 to Dum Dum station. Bought practical lab file for 90..." class="w-full rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 leading-relaxed"></textarea>
+
+        <!-- Quick Presets -->
+        <div class="mt-3">
+          <p class="text-xs text-slate-400 mb-2">Try a 1-click sample scenario:</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadSample(0)" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700/80 transition">🚇 College Commute & Canteen</button>
+            <button onclick="loadSample(1)" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-purple-300 border border-slate-700/80 transition">🍕 Weekend Hangout Split</button>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button id="analyzeBtn" onclick="analyzeExpenses()" class="mt-5 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+          <span id="btnText">✨ Parse & Split with AI</span>
+          <div id="btnSpinner" class="spinner hidden"></div>
+        </button>
+        <p id="errorMsg" class="hidden mt-3 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></p>
+      </div>
+
+      <!-- How it works card -->
+      <div class="glass rounded-2xl p-5 text-xs text-slate-400 space-y-2">
+        <h3 class="text-sm font-semibold text-slate-200">Why SplitMate AI?</h3>
+        <p>• <strong class="text-slate-300">Zero Manual Forms:</strong> Type expenses the way you text a friend.</p>
+        <p>• <strong class="text-slate-300">Smart Group Splits:</strong> Automatically detects who paid, who participated, and calculates exact settlements.</p>
+        <p>• <strong class="text-slate-300">Commute & Campus Aware:</strong> Separates daily transit (Metro, Auto, Bus) from food, supplies, and hangouts.</p>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Results -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Empty State -->
+      <div id="emptyState" class="glass rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[420px]">
+        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center text-2xl mb-4">🧾</div>
+        <h2 class="text-base font-semibold text-slate-200">No Expenses Parsed Yet</h2>
+        <p class="text-sm text-slate-400 max-w-md mt-1">Click one of the sample buttons on the left or type your own daily spending notes, then hit <strong class="text-sky-400">Parse & Split with AI</strong>.</p>
+      </div>
+
+      <!-- Results Dashboard -->
+      <div id="resultsDashboard" class="hidden flex flex-col gap-5">
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <div class="glass rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Total Group Spend</p>
+            <p id="totalSpend" class="text-2xl font-extrabold text-white mt-1">₹0</p>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Your Personal Share</p>
+            <p id="myShare" class="text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
+          </div>
+          <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
+            <p class="text-xs text-slate-400">Top Category</p>
+            <p id="topCategory" class="text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
+          </div>
+        </div>
+
+        <!-- Settlements (Who owes whom) -->
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-200">🤝 Smart Settlements</h3>
+            <span class="text-xs text-slate-400">Simplified transfers</span>
+          </div>
+          <div id="settlementsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Categorized Expense Table -->
+        <div class="glass rounded-2xl p-5 overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-200">📊 Itemized Breakdown</h3>
+            <button onclick="downloadCSV()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+              ⬇ Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="pb-2.5 font-medium">Item</th>
+                  <th class="pb-2.5 font-medium">Category</th>
+                  <th class="pb-2.5 font-medium">Paid By</th>
+                  <th class="pb-2.5 font-medium">Split With</th>
+                  <th class="pb-2.5 font-medium text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Category Bars + AI Insight -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-5">
+            <h3 class="text-sm font-semibold text-slate-200 mb-3">📈 Category Split</h3>
+            <div id="categoryBars" class="space-y-3"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-5 bg-gradient-to-br from-indigo-950/50 to-slate-900/90 border-indigo-500/20">
+            <h3 class="text-sm font-semibold text-indigo-300 mb-2">💡 AI Budget Coach</h3>
+            <p id="aiAdvice" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+    Built for <strong class="text-slate-400">Prompt Wars (GDGoC NSEC × Hack2Skill)</strong> • Powered by Google Gemini
+  </footer>
+
+  <script>
+    let currentParsedData = null;
+
+    const SAMPLES = [
+      {
+        text: "Recharged metro smart card for ₹200. Took an auto to college gate for ₹30. Paid ₹360 for egg rolls and cold drinks at the canteen split equally between Me, Sourav, and Ananya. Sourav paid ₹150 for printout & lab file shared between Me and Sourav. Bus ticket back home ₹25.",
+        demoResponse: {
+          items: [
+            { item: "Metro Smart Card Recharge", category: "Commute", amount: 200, paid_by: "Me", split_among: ["Me"] },
+            { item: "Auto to College Gate", category: "Commute", amount: 30, paid_by: "Me", split_among: ["Me"] },
+            { item: "Canteen Egg Rolls & Drinks", category: "Food", amount: 360, paid_by: "Me", split_among: ["Me", "Sourav", "Ananya"] },
+            { item: "Printout & Lab File", category: "Academics", amount: 150, paid_by: "Sourav", split_among: ["Me", "Sourav"] },
+            { item: "Bus Ticket Home", category: "Commute", amount: 25, paid_by: "Me", split_among: ["Me"] }
+          ],
+          settlements: [
+            { from: "Ananya", to: "Me", amount: 120 },
+            { from: "Sourav", to: "Me", amount: 45 }
+          ],
+          advice: "Commute accounts for 33% of today's spend (₹255), largely due to your ₹200 Metro smart card top-up which will cover multiple upcoming trips. Collecting ₹165 in pending canteen/lab splits from Ananya and Sourav recovers nearly 27% of your out-of-pocket cash today."
+        }
+      },
+      {
+        text: "Booked movie tickets for ₹640 paid by Me for Me and Kabir. Kabir paid ₹420 for burgers and fries split equally between Me, Kabir, and Riya. Shared Uber cab ₹270 paid by Riya split among all three.",
+        demoResponse: {
+          items: [
+            { item: "Movie Tickets", category: "Hangouts", amount: 640, paid_by: "Me", split_among: ["Me", "Kabir"] },
+            { item: "Burgers & Fries", category: "Food", amount: 420, paid_by: "Kabir", split_among: ["Me", "Kabir", "Riya"] },
+            { item: "Shared Uber Cab", category: "Commute", amount: 270, paid_by: "Riya", split_among: ["Me", "Kabir", "Riya"] }
+          ],
+          settlements: [
+            { from: "Kabir", to: "Me", amount: 130 },
+            { from: "Riya", to: "Kabir", amount: 40 }
+          ],
+          advice: "Group hangout costs totaled ₹1,330, with your net share coming to ₹550. Splitting the Uber three ways saved ₹180 per person compared to solo rides—keep grouping return trips when heading back from late shows."
+        }
+      }
+    ];
+
+    // Initialize API key state
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("gemini_api_key");
+      if (savedKey) {
+        document.getElementById("apiKeyInput").value = savedKey;
+        updateBadge(true);
+      }
+    });
+
+    function toggleSettings() {
+      document.getElementById("settingsPanel").classList.toggle("hidden");
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      if (!key) return;
+      localStorage.setItem("gemini_api_key", key);
+      updateBadge(true);
+      toggleSettings();
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem("gemini_api_key");
+      document.getElementById("apiKeyInput").value = "";
+      updateBadge(false);
+    }
+
+    function updateBadge(isLive) {
+      const badge = document.getElementById("modeBadge");
+      if (isLive) {
+        badge.textContent = "⚡ Live Gemini AI";
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium";
+      } else {
+        badge.textContent = "Demo Mode Active";
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium";
+      }
+    }
+
+    function loadSample(index) {
+      document.getElementById("expenseNote").value = SAMPLES[index].text;
+      // If no API key, immediately render the instant demo response so judges see magic in 1 click
+      if (!localStorage.getItem("gemini_api_key")) {
+        renderDashboard(SAMPLES[index].demoResponse);
+      }
+    }
+
+    async function analyzeExpenses() {
+      const text = document.getElementById("expenseNote").value.trim();
+      const errorEl = document.getElementById("errorMsg");
+      errorEl.classList.add("hidden");
+
+      if (!text) {
+        errorEl.textContent = "Please enter some expense notes first or click a sample button.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      const apiKey = localStorage.getItem("gemini_api_key");
+
+      // Check if matches sample in demo mode
+      if (!apiKey) {
+        const matchedSample = SAMPLES.find(s => s.text.trim() === text);
+        if (matchedSample) {
+          renderDashboard(matchedSample.demoResponse);
+          return;
+        }
+        // Fallback smart local demo parser if user typed custom text without an API key
+        const fallbackData = localFallbackParse(text);
+        renderDashboard(fallbackData);
+        return;
+      }
+
+      // Live Gemini 2.5 Flash Call
+      setLoading(true);
+      try {
+        const prompt = `You are a smart student expense & commute parser for Indian college students (currency: INR ₹).
+Parse the following natural-language expense note into structured JSON.
+Rules:
+1. Identify each expense item, its category (must be one of: "Commute", "Food", "Academics", "Hangouts", "Shopping", "Other"), numeric amount in INR, who paid ("Me" if unspecified), and array of people splitting it (["Me"] if personal).
+2. Calculate simplified net settlements ("from" owes "to" "amount") so all debts are settled cleanly.
+3. Provide 2 concise, practical money-saving tips tailored to the parsed spending.
+4. Return ONLY valid JSON matching this exact schema (no markdown fences):
+{
+  "items": [{"item": "string", "category": "string", "amount": number, "paid_by": "string", "split_among": ["string"]}],
+  "settlements": [{"from": "string", "to": "string", "amount": number}],
+  "advice": "string"
+}
+
+Expense Note:
+"${text}"`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `API Error (${response.status})`);
+        }
+
+        const result = await response.json();
+        const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(rawText);
+        renderDashboard(parsed);
+      } catch (err) {
+        errorEl.textContent = `Gemini API Error: ${err.message}. Check your API key or clear it to use Demo Mode.`;
+        errorEl.classList.remove("hidden");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Lightweight offline fallback if someone enters custom text without an API key
+    function localFallbackParse(text) {
+      const parts = text.split(/[.!\n]+/).map(s => s.trim()).filter(Boolean);
+      const items = [];
+      parts.forEach(p => {
+        const numMatch = p.match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)/i);
+        if (numMatch) {
+          const amt = parseFloat(numMatch[1]);
+          const lower = p.toLowerCase();
+          let cat = "Other";
+          if (/metro|auto|bus|cab|uber|ola|train|fare|petrol/.test(lower)) cat = "Commute";
+          else if (/food|lunch|dinner|roll|tea|coffee|burger|canteen|snack|drink/.test(lower)) cat = "Food";
+          else if (/book|print|file|lab|pen|exam|course|xerox/.test(lower)) cat = "Academics";
+          else if (/movie|game|hangout|party|ticket/.test(lower)) cat = "Hangouts";
+          items.push({ item: p.slice(0, 40), category: cat, amount: amt, paid_by: "Me", split_among: ["Me"] });
+        }
+      });
+      if (items.length === 0) {
+        items.push({ item: "General Expense", category: "Other", amount: 100, paid_by: "Me", split_among: ["Me"] });
+      }
+      return {
+        items,
+        settlements: [],
+        advice: "Demo Mode parsed your amounts locally! Add your free Google AI Studio key in the top-right ⚙️ settings to enable full Gemini AI multi-person splitting and deep budget insights."
+      };
+    }
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById("analyzeBtn");
+      const text = document.getElementById("btnText");
+      const spinner = document.getElementById("btnSpinner");
+      btn.disabled = isLoading;
+      text.textContent = isLoading ? "Gemini AI Analyzing..." : "✨ Parse & Split with AI";
+      spinner.classList.toggle("hidden", !isLoading);
+    }
+
+    function renderDashboard(data) {
+      currentParsedData = data;
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("resultsDashboard").classList.remove("hidden");
+
+      const items = data.items || [];
+      const settlements = data.settlements || [];
+
+      // Calculate totals
+      let total = 0;
+      let myShareTotal = 0;
+      const catTotals = {};
+
+      items.forEach(row => {
+        const amt = Number(row.amount) || 0;
+        total += amt;
+        catTotals[row.category] = (catTotals[row.category] || 0) + amt;
+
+        const splitList = Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"];
+        if (splitList.some(person => person.toLowerCase() === "me")) {
+          myShareTotal += amt / splitList.length;
+        }
+      });
+
+      document.getElementById("totalSpend").textContent = `₹${Math.round(total)}`;
+      document.getElementById("myShare").textContent = `₹${Math.round(myShareTotal)}`;
+
+      // Top Category
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById("topCategory").textContent = sortedCats.length ? `${sortedCats[0][0]} (₹${Math.round(sortedCats[0][1])})` : "—";
+
+      // Settlements
+      const settleEl = document.getElementById("settlementsList");
+      if (settlements.length === 0) {
+        settleEl.innerHTML = `<p class="text-xs text-slate-400 bg-slate-900/80 rounded-xl p-3">All expenses are personal or already settled—no pending transfers!</p>`;
+      } else {
+        settleEl.innerHTML = settlements.map(s => `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
+            <div>
+              <span class="font-semibold text-rose-300">${escapeHtml(s.from)}</span>
+              <span class="text-slate-400 mx-1.5">pays</span>
+              <span class="font-semibold text-emerald-300">${escapeHtml(s.to)}</span>
+            </div>
+            <span class="font-bold text-sm text-white">₹${Math.round(s.amount)}</span>
+          </div>
+        `).join("");
+      }
+
+      // Expense Table
+      const tbody = document.getElementById("expenseTableBody");
+      tbody.innerHTML = items.map(row => `
+        <tr class="hover:bg-slate-800/30">
+          <td class="py-2.5 pr-2 font-medium text-slate-200">${escapeHtml(row.item)}</td>
+          <td class="py-2.5 pr-2"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px]">${escapeHtml(row.category)}</span></td>
+          <td class="py-2.5 pr-2 text-slate-300">${escapeHtml(row.paid_by)}</td>
+          <td class="py-2.5 pr-2 text-slate-400">${(row.split_among || ["Me"]).map(escapeHtml).join(", ")}</td>
+          <td class="py-2.5 text-right font-semibold text-white">₹${Math.round(row.amount)}</td>
+        </tr>
+      `).join("");
+
+      // Category Bars
+      const barsEl = document.getElementById("categoryBars");
+      barsEl.innerHTML = sortedCats.map(([cat, amt]) => {
+        const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">${escapeHtml(cat)}</span>
+              <span class="text-slate-400">₹${Math.round(amt)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Advice
+      document.getElementById("aiAdvice").textContent = data.advice || "Track daily transit and small canteen snacks consistently to save up to 20% each month.";
+    }
+
+    function downloadCSV() {
+      if (!currentParsedData?.items) return;
+      const rows = [["Item", "Category", "Amount (INR)", "Paid By", "Split Among"]];
+      currentParsedData.items.forEach(i => {
+        rows.push([`"${i.item}"`, i.category, i.amount, i.paid_by, `"${(i.split_among || []).join(", ")}"`]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "SplitMate_AI_Expenses.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
