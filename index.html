@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b132b'/><text x='50' y='67' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='42' text-anchor='middle' fill='%2338bdf8'>SM</text></svg>" />
-  <title>SplitMate AI — Smart Student Expense & Commute Splitter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%231e1b4b'/><text x='50' y='66' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='40' text-anchor='middle' fill='%2338bdf8'>SM</text></svg>" />
+  <title>SplitMate AI — Colorful Clay Expense & Commute Splitter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #070b14;
+      background-color: #090d1a;
       background-image:
-        radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.16), transparent 40%),
-        radial-gradient(circle at 86% 18%, rgba(129, 140, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 52% 92%, rgba(192, 132, 252, 0.1), transparent 48%);
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 16%, rgba(244, 114, 182, 0.16), transparent 40%),
+        radial-gradient(circle at 22% 85%, rgba(52, 211, 153, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 86%, rgba(167, 139, 250, 0.18), transparent 42%);
       background-attachment: fixed;
-      color: #f1f5f9;
+      color: #f8fafc;
     }
 
     .num-tabular {
@@ -37,13 +38,119 @@
       transform: translate3d(-9999px, -9999px, 0);
       background: radial-gradient(
         circle,
-        rgba(56, 189, 248, 0.16) 0%,
-        rgba(129, 140, 248, 0.1) 38%,
-        rgba(192, 132, 252, 0.04) 60%,
-        transparent 75%
+        rgba(56, 189, 248, 0.18) 0%,
+        rgba(167, 139, 250, 0.12) 40%,
+        rgba(244, 114, 182, 0.06) 62%,
+        transparent 76%
       );
       filter: blur(18px);
       transition: opacity 0.25s ease;
+    }
+
+    /* Claymorphism Surfaces */
+    .clay-card {
+      position: relative;
+      z-index: 10;
+      border-radius: 1.75rem;
+      background: linear-gradient(155deg, rgba(30, 41, 69, 0.88), rgba(15, 23, 42, 0.82));
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 3px 6px rgba(255, 255, 255, 0.16),
+        inset 0 -5px 10px rgba(2, 6, 23, 0.55),
+        0 18px 36px -12px rgba(2, 6, 23, 0.78);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .clay-card:hover {
+      border-color: rgba(125, 211, 252, 0.34);
+      box-shadow:
+        inset 0 3px 7px rgba(255, 255, 255, 0.2),
+        inset 0 -5px 10px rgba(2, 6, 23, 0.55),
+        0 22px 42px -12px rgba(14, 165, 233, 0.22);
+    }
+
+    .clay-kpi-sky {
+      background: linear-gradient(155deg, rgba(14, 116, 144, 0.52), rgba(15, 23, 42, 0.85));
+      border-color: rgba(125, 211, 252, 0.32);
+    }
+
+    .clay-kpi-mint {
+      background: linear-gradient(155deg, rgba(5, 150, 105, 0.46), rgba(15, 23, 42, 0.85));
+      border-color: rgba(110, 231, 183, 0.32);
+    }
+
+    .clay-kpi-berry {
+      background: linear-gradient(155deg, rgba(126, 34, 206, 0.46), rgba(15, 23, 42, 0.85));
+      border-color: rgba(216, 180, 254, 0.32);
+    }
+
+    .clay-coach {
+      position: relative;
+      z-index: 10;
+      border-radius: 1.75rem;
+      background: linear-gradient(155deg, rgba(79, 70, 229, 0.44), rgba(190, 24, 93, 0.22), rgba(15, 23, 42, 0.88));
+      border: 1.5px solid rgba(196, 181, 253, 0.32);
+      box-shadow:
+        inset 0 3px 6px rgba(255, 255, 255, 0.2),
+        inset 0 -5px 10px rgba(2, 6, 23, 0.55),
+        0 18px 36px -12px rgba(79, 70, 229, 0.28);
+    }
+
+    .clay-header {
+      position: relative;
+      background: linear-gradient(180deg, rgba(18, 26, 46, 0.88), rgba(10, 15, 29, 0.82));
+      backdrop-filter: blur(16px);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.08),
+        0 10px 26px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    .clay-input {
+      background: rgba(9, 14, 28, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.55),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .clay-pill {
+      background: linear-gradient(160deg, rgba(51, 65, 95, 0.72), rgba(30, 41, 68, 0.68));
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 6px rgba(2, 6, 23, 0.45),
+        0 6px 14px -4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .clay-pill:hover {
+      background: linear-gradient(160deg, rgba(71, 85, 120, 0.85), rgba(37, 50, 82, 0.78));
+      border-color: rgba(125, 211, 252, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .clay-pill:active {
+      transform: translateY(1px);
+    }
+
+    .clay-cta {
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #e879f9);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 8px rgba(30, 27, 75, 0.45),
+        0 14px 28px -6px rgba(99, 102, 241, 0.48);
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .clay-cta:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .clay-cta:active:not(:disabled) {
+      transform: translateY(1px);
     }
 
     /* 3-Stage Intro Overlay */
@@ -57,9 +164,9 @@
       justify-content: center;
       padding: 1.5rem;
       background:
-        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.18), transparent 48%),
-        radial-gradient(circle at 60% 62%, rgba(129, 140, 248, 0.16), transparent 52%),
-        rgba(6, 10, 19, 0.95);
+        radial-gradient(circle at 30% 35%, rgba(56, 189, 248, 0.22), transparent 46%),
+        radial-gradient(circle at 72% 62%, rgba(232, 121, 249, 0.18), transparent 50%),
+        rgba(7, 11, 22, 0.96);
       backdrop-filter: blur(22px) saturate(150%);
       -webkit-backdrop-filter: blur(22px) saturate(150%);
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
@@ -95,8 +202,8 @@
     .intro-orbit-ring {
       position: absolute;
       inset: -18px;
-      border-radius: 2.1rem;
-      border: 1px dashed rgba(125, 211, 252, 0.32);
+      border-radius: 2.2rem;
+      border: 1.5px dashed rgba(125, 211, 252, 0.36);
       pointer-events: none;
       animation: orbitSpin 12s linear infinite;
     }
@@ -105,12 +212,12 @@
       position: absolute;
       top: -4px;
       left: 50%;
-      width: 8px;
-      height: 8px;
-      margin-left: -4px;
+      width: 9px;
+      height: 9px;
+      margin-left: -4.5px;
       border-radius: 9999px;
       background: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
     }
 
     @keyframes orbitSpin {
@@ -123,13 +230,13 @@
       width: 20rem;
       max-width: 85vw;
       padding: 1.5rem 1.75rem;
-      border-radius: 1.5rem;
-      background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.45), rgba(11, 18, 36, 0.92));
-      border: 1px solid rgba(125, 211, 252, 0.32);
+      border-radius: 1.75rem;
+      background: linear-gradient(155deg, rgba(30, 58, 138, 0.52), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(125, 211, 252, 0.35);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 0 48px rgba(56, 189, 248, 0.25),
-        0 20px 45px -12px rgba(0, 0, 0, 0.75);
+        inset 0 3px 6px rgba(255, 255, 255, 0.2),
+        inset 0 -5px 10px rgba(2, 6, 23, 0.6),
+        0 20px 45px -12px rgba(56, 189, 248, 0.28);
     }
 
     .intro-desc-wrap {
@@ -151,7 +258,7 @@
     .intro-progress-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #e879f9);
       transition: width 1.65s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
@@ -187,80 +294,17 @@
       .intro-orbit-ring,
       .intro-desc-wrap,
       .intro-progress-fill,
-      #appShell {
+      #appShell,
+      .clay-card,
+      .clay-pill,
+      .clay-cta {
         transition: none !important;
         animation: none !important;
       }
     }
 
-    .glass {
-      position: relative;
-      z-index: 10;
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.76), rgba(10, 15, 28, 0.62));
-      backdrop-filter: blur(16px) saturate(145%);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-        0 14px 34px -10px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .glass:hover {
-      border-color: rgba(125, 211, 252, 0.22);
-    }
-
-    .glass-header {
-      position: relative;
-      background: rgba(8, 12, 22, 0.66);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
-    }
-
-    .glass-drawer {
-      background: rgba(11, 16, 30, 0.84);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .glass-input {
-      background: rgba(9, 13, 24, 0.68);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
-    }
-
-    .glass-pill {
-      background: rgba(30, 41, 59, 0.54);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .glass-pill:hover {
-      background: rgba(51, 65, 85, 0.72);
-      border-color: rgba(125, 211, 252, 0.35);
-    }
-
-    .glass-coach {
-      position: relative;
-      z-index: 10;
-      background: linear-gradient(145deg, rgba(49, 46, 129, 0.34), rgba(15, 23, 42, 0.68));
-      backdrop-filter: blur(16px) saturate(145%);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
-      border: 1px solid rgba(129, 140, 248, 0.24);
-      box-shadow:
-        inset 0 1px 0 0 rgba(199, 210, 254, 0.16),
-        0 14px 34px -10px rgba(0, 0, 0, 0.6);
-    }
-
-    .gradient-text { background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .spinner { border: 3px solid rgba(255,255,255,0.15); border-top-color: #38bdf8; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+    .gradient-text { background: linear-gradient(135deg, #38bdf8, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .spinner { border: 3px solid rgba(255,255,255,0.22); border-top-color: #ffffff; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
     button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
       outline: 2px solid #38bdf8;
       outline-offset: 2px;
@@ -273,7 +317,7 @@
 
   <!-- 3-Stage Intro Sequence -->
   <div id="introOverlay" data-stage="0" role="dialog" aria-modal="true" aria-label="Welcome to SplitMate AI">
-    <button type="button" onclick="finishIntro()" class="glass-pill fixed top-5 right-5 text-xs px-3 py-1.5 rounded-full text-slate-300 hover:text-white transition">
+    <button type="button" onclick="finishIntro()" class="clay-pill fixed top-5 right-5 text-xs px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white transition">
       Skip Intro →
     </button>
 
@@ -286,9 +330,9 @@
         <svg viewBox="0 0 360 175" class="w-full h-auto block" role="img" aria-label="SMAI SplitMate AI Logo">
           <defs>
             <linearGradient id="smaiGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="0%" stop-color="#818cf8" />
               <stop offset="55%" stop-color="#38bdf8" />
-              <stop offset="100%" stop-color="#7dd3fc" />
+              <stop offset="100%" stop-color="#f472b6" />
             </linearGradient>
             <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -299,8 +343,7 @@
             </filter>
           </defs>
 
-          <!-- Neural Network Nodes on Left of S -->
-          <g stroke="#38bdf8" stroke-width="1.6" opacity="0.85" filter="url(#nodeGlow)">
+          <g stroke="#38bdf8" stroke-width="1.6" opacity="0.9" filter="url(#nodeGlow)">
             <line x1="78" y1="36" x2="62" y2="54" />
             <line x1="78" y1="36" x2="88" y2="56" />
             <line x1="62" y1="54" x2="56" y2="78" />
@@ -309,23 +352,20 @@
             <line x1="88" y1="56" x2="72" y2="96" />
             <circle cx="78" cy="36" r="4" fill="#7dd3fc" />
             <circle cx="62" cy="54" r="3.5" fill="#38bdf8" />
-            <circle cx="88" cy="56" r="3.5" fill="#818cf8" />
-            <circle cx="56" cy="78" r="4.5" fill="#bae6fd" />
-            <circle cx="72" cy="96" r="3.5" fill="#6366f1" />
+            <circle cx="88" cy="56" r="3.5" fill="#a78bfa" />
+            <circle cx="56" cy="78" r="4.5" fill="#f472b6" />
+            <circle cx="72" cy="96" r="3.5" fill="#818cf8" />
           </g>
 
-          <!-- Monogram Letters: S M A I -->
           <text x="84" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#ffffff" letter-spacing="-3">S</text>
           <text x="136" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="url(#smaiGrad)" letter-spacing="-3">MA</text>
           <text x="256" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#ffffff">I</text>
 
-          <!-- Upward Growth Arrows -->
           <g fill="url(#smaiGrad)">
             <path d="M164 82 L195 50 L187 43 L210 39 L206 62 L199 55 L170 86 Z" />
             <path d="M196 92 L244 38 L235 31 L262 25 L256 52 L248 44 L203 97 Z" />
           </g>
 
-          <!-- Wordmark: SplitMate AI -->
           <text x="180" y="148" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="31" letter-spacing="-0.5">
             <tspan fill="#ffffff">SplitMate </tspan>
             <tspan fill="url(#smaiGrad)">AI</tspan>
@@ -336,24 +376,24 @@
 
     <!-- Stage 2: Project Description -->
     <div class="intro-desc-wrap">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-[11px] font-medium text-sky-300 mb-3">
-        ⚡ Powered by Gemini AI
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-300/30 text-[11px] font-semibold text-sky-200 mb-3">
+        ⚡ Powered by Gemini AI • Clay Edition
       </div>
       <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
         SplitMate <span class="gradient-text">AI</span>
       </h2>
-      <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
-        Turn messy college commute &amp; group expense notes into instant, exact settlements and smart budget insights.
+      <p class="text-sm sm:text-base text-slate-200 mt-2.5 leading-relaxed">
+        Turn messy college commute &amp; group expense notes into crystal-clear member ledgers, exact settlements, and smart budget tips.
       </p>
-      <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-300">
-        <span class="glass-pill px-2.5 py-1 rounded-full">🚇 Metro &amp; Auto Aware</span>
-        <span class="glass-pill px-2.5 py-1 rounded-full">🤝 1-Click Settlements</span>
-        <span class="glass-pill px-2.5 py-1 rounded-full">📊 CSV &amp; AI Coach</span>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-200">
+        <span class="clay-pill px-3 py-1 rounded-full">🚇 Commute &amp; Canteen</span>
+        <span class="clay-pill px-3 py-1 rounded-full">🧮 Member Ledger</span>
+        <span class="clay-pill px-3 py-1 rounded-full">🤝 Exact Settlements</span>
       </div>
     </div>
 
     <!-- Progress Bar -->
-    <div class="w-48 h-1 bg-slate-800/80 rounded-full overflow-hidden mt-8" aria-hidden="true">
+    <div class="w-48 h-1.5 bg-slate-800/90 rounded-full overflow-hidden mt-8 border border-white/10" aria-hidden="true">
       <div class="intro-progress-fill"></div>
     </div>
   </div>
@@ -362,20 +402,21 @@
   <div id="appShell" class="min-h-screen flex flex-col flex-1">
 
     <!-- Navbar -->
-    <header class="glass-header sticky top-0 z-30">
+    <header class="clay-header sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-indigo-950 border border-sky-400/25 flex items-center justify-center shadow-lg shadow-sky-500/15 px-1" aria-hidden="true">
+          <div class="w-12 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 to-slate-900 border border-sky-300/30 flex items-center justify-center shadow-lg shadow-sky-500/20 px-1.5" aria-hidden="true">
             <svg viewBox="0 0 120 60" class="w-full h-auto">
               <defs>
                 <linearGradient id="navSmaiGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#6366f1" />
-                  <stop offset="100%" stop-color="#38bdf8" />
+                  <stop offset="0%" stop-color="#a78bfa" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#f472b6" />
                 </linearGradient>
               </defs>
               <circle cx="12" cy="18" r="2.5" fill="#7dd3fc" />
               <circle cx="8" cy="30" r="2.5" fill="#38bdf8" />
-              <circle cx="13" cy="42" r="2.5" fill="#818cf8" />
+              <circle cx="13" cy="42" r="2.5" fill="#f472b6" />
               <line x1="12" y1="18" x2="8" y2="30" stroke="#38bdf8" stroke-width="1.2" />
               <line x1="8" y1="30" x2="13" y2="42" stroke="#38bdf8" stroke-width="1.2" />
               <text x="18" y="42" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="32" fill="#ffffff">S</text>
@@ -386,25 +427,25 @@
           </div>
           <div>
             <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
-            <p class="text-xs text-slate-400">Natural-Language Expense &amp; Commute Splitter</p>
+            <p class="text-xs text-slate-300">Colorful Clay Expense &amp; Commute Splitter</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <span id="modeBadge" role="status" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+          <span id="modeBadge" role="status" aria-live="polite" class="clay-pill text-xs px-3 py-1 rounded-full text-emerald-300 font-semibold">
             ⚡ Live Gemini AI
           </span>
-          <button type="button" onclick="replayIntro()" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium transition" title="Replay 3-stage intro">
+          <button type="button" onclick="replayIntro()" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-sky-200 hover:text-white font-medium" title="Replay 3-stage intro">
             ✨ Intro
           </button>
-          <button type="button" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsPanel" class="glass-pill text-xs px-3 py-1.5 rounded-lg text-slate-200 font-medium transition">
-            ⚙️ Custom API Key
+          <button type="button" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsPanel" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-slate-100 font-medium">
+            ⚙️ API Key
           </button>
         </div>
       </div>
 
       <!-- Collapsible API Key Drawer -->
-      <div id="settingsPanel" class="hidden glass-drawer">
+      <div id="settingsPanel" class="hidden border-t border-white/10 bg-slate-950/80 backdrop-blur-xl">
         <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div class="text-xs text-slate-300">
             <p class="font-semibold text-white">Optional: Use Your Own Gemini 3.5 Flash-Lite Key</p>
@@ -412,9 +453,9 @@
           </div>
           <div class="flex items-center gap-2">
             <label for="apiKeyInput" class="sr-only">Gemini API Key</label>
-            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste AIzaSy... key here" class="glass-input rounded-lg px-3 py-1.5 text-sm text-white w-64 focus:outline-none focus:border-sky-400" />
-            <button type="button" onclick="saveApiKey()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Save</button>
-            <button type="button" onclick="clearApiKey()" class="glass-pill px-2.5 py-1.5 rounded-lg text-slate-300 text-xs transition">Clear</button>
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste AIzaSy... key here" class="clay-input rounded-xl px-3 py-1.5 text-sm text-white w-64 focus:outline-none focus:border-sky-400" />
+            <button type="button" onclick="saveApiKey()" class="clay-cta px-3.5 py-1.5 rounded-xl text-white font-semibold text-sm">Save</button>
+            <button type="button" onclick="clearApiKey()" class="clay-pill px-3 py-1.5 rounded-xl text-slate-200 text-xs">Clear</button>
           </div>
         </div>
       </div>
@@ -425,61 +466,61 @@
 
       <!-- Left Column: Input -->
       <section aria-label="Expense Input" class="lg:col-span-5 flex flex-col gap-5">
-        <div class="glass rounded-2xl p-5">
+        <div class="clay-card p-5">
           <div class="flex items-center justify-between mb-2">
-            <label for="expenseNote" class="text-sm font-semibold text-slate-200">Dump Your Messy Notes</label>
+            <label for="expenseNote" class="text-sm font-bold text-white">📝 Dump Your Messy Notes</label>
             <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-400">English / Hinglish</span>
-              <button type="button" onclick="clearExpenseNote()" class="text-xs text-slate-400 hover:text-rose-300 underline transition">Clear</button>
+              <span class="text-xs text-sky-300/90">English / Hinglish</span>
+              <button type="button" onclick="clearExpenseNote()" class="text-xs text-slate-300 hover:text-rose-300 underline transition">Clear</button>
             </div>
           </div>
-          <textarea id="expenseNote" rows="6" placeholder="Example: Recharged metro smart card for 200. Paid 360 for rolls and cold drinks split equally between Me, Rohan, and Priya. Auto fare 45 to Dum Dum station. Bought practical lab file for 90..." class="glass-input w-full rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
+          <textarea id="expenseNote" rows="6" placeholder="Example: Recharged metro smart card for 200. Paid 360 for rolls and cold drinks split equally between Me, Rohan, and Priya. Auto fare 45 to Dum Dum station. Bought practical lab file for 90..." class="clay-input w-full rounded-2xl p-3.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
 
           <!-- Quick Campus & Commute Chips -->
-          <div class="mt-3">
-            <p class="text-xs text-slate-400 mb-1.5">Quick add campus / commute item:</p>
+          <div class="mt-3.5">
+            <p class="text-xs font-medium text-slate-300 mb-1.5">Quick add campus &amp; commute item:</p>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="appendQuickItem('Metro fare ₹40. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Metro ₹40</button>
-              <button type="button" onclick="appendQuickItem('Auto fare ₹30. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Auto ₹30</button>
-              <button type="button" onclick="appendQuickItem('Bus ticket ₹20. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Bus ₹20</button>
-              <button type="button" onclick="appendQuickItem('Canteen snacks ₹120 split between Me and Rohan. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Canteen ₹120</button>
-              <button type="button" onclick="appendQuickItem('Lab printout ₹50. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Printout ₹50</button>
+              <button type="button" onclick="appendQuickItem('Metro fare ₹40. ')" class="clay-pill text-[11px] px-2.5 py-1 rounded-xl text-sky-200">+ Metro ₹40</button>
+              <button type="button" onclick="appendQuickItem('Auto fare ₹30. ')" class="clay-pill text-[11px] px-2.5 py-1 rounded-xl text-amber-200">+ Auto ₹30</button>
+              <button type="button" onclick="appendQuickItem('Bus ticket ₹20. ')" class="clay-pill text-[11px] px-2.5 py-1 rounded-xl text-emerald-200">+ Bus ₹20</button>
+              <button type="button" onclick="appendQuickItem('Canteen snacks ₹120 split between Me and Rohan. ')" class="clay-pill text-[11px] px-2.5 py-1 rounded-xl text-pink-200">+ Canteen ₹120</button>
+              <button type="button" onclick="appendQuickItem('Lab printout ₹50. ')" class="clay-pill text-[11px] px-2.5 py-1 rounded-xl text-purple-200">+ Printout ₹50</button>
             </div>
           </div>
 
           <!-- Quick Presets -->
-          <div class="mt-3.5">
-            <p class="text-xs text-slate-400 mb-2">Try a 1-click sample scenario:</p>
+          <div class="mt-4">
+            <p class="text-xs font-medium text-slate-300 mb-2">Try a 1-click sample scenario:</p>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="loadSample(0)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-sky-300 transition">🚇 College Commute &amp; Canteen</button>
-              <button type="button" onclick="loadSample(1)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-purple-300 transition">🍕 Weekend Hangout Split</button>
-              <button type="button" onclick="loadSample(2)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-emerald-300 transition">📚 Semester &amp; Hostel Run</button>
+              <button type="button" onclick="loadSample(0)" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-sky-300 font-medium">🚇 Commute &amp; Canteen</button>
+              <button type="button" onclick="loadSample(1)" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-pink-300 font-medium">🍕 Weekend Hangout</button>
+              <button type="button" onclick="loadSample(2)" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-emerald-300 font-medium">📚 Hostel &amp; Semester</button>
             </div>
           </div>
 
           <!-- Action Button -->
-          <button id="analyzeBtn" type="button" onclick="analyzeExpenses()" class="mt-5 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500/90 to-indigo-500/90 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 border border-white/15 flex items-center justify-center gap-2 transition cursor-pointer">
-            <span id="btnText">✨ Parse &amp; Split with AI</span>
+          <button id="analyzeBtn" type="button" onclick="analyzeExpenses()" class="clay-cta mt-5 w-full py-3 px-4 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span id="btnText">✨ Parse, Calculate &amp; Split</span>
             <div id="btnSpinner" class="spinner hidden" aria-hidden="true"></div>
           </button>
-          <p id="errorMsg" role="alert" aria-live="polite" class="hidden mt-3 text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg p-2.5 backdrop-blur-md"></p>
+          <p id="errorMsg" role="alert" aria-live="polite" class="hidden mt-3 text-xs text-rose-200 bg-rose-500/20 border border-rose-300/30 rounded-xl p-2.5"></p>
         </div>
 
         <!-- Recent History Card -->
-        <div id="historyCard" class="hidden glass rounded-2xl p-4 text-xs">
+        <div id="historyCard" class="hidden clay-card p-4 text-xs">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">🕒 Recent Splits</h2>
-            <button type="button" onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-rose-300 transition">Clear history</button>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-200">🕒 Recent Splits</h2>
+            <button type="button" onclick="clearHistory()" class="text-[11px] text-slate-300 hover:text-rose-300 transition">Clear history</button>
           </div>
           <div id="historyList" class="space-y-1.5"></div>
         </div>
 
         <!-- How it works card -->
-        <div class="glass rounded-2xl p-5 text-xs text-slate-300 space-y-2">
-          <h2 class="text-sm font-semibold text-slate-100">Why SplitMate AI?</h2>
-          <p>• <strong class="text-white">Zero Manual Forms:</strong> Type expenses the way you text a friend.</p>
-          <p>• <strong class="text-white">Smart Group Splits:</strong> Automatically detects who paid, who participated, and calculates exact settlements.</p>
-          <p>• <strong class="text-white">Commute &amp; Campus Aware:</strong> Separates daily transit (Metro, Auto, Bus) from food, supplies, and hangouts.</p>
+        <div class="clay-card p-5 text-xs text-slate-200 space-y-2">
+          <h2 class="text-sm font-bold text-white">🎨 Why Clay SplitMate AI?</h2>
+          <p>• <strong class="text-sky-300">Detailed Math Ledger:</strong> See exact Paid, Share, Net Balance, and per-person split cost.</p>
+          <p>• <strong class="text-pink-300">Natural Hinglish &amp; English:</strong> Handles exclusions, custom payers, and campus travel.</p>
+          <p>• <strong class="text-emerald-300">Fast Group Checkout:</strong> Copy clean settlement lines or export a CSV in one click.</p>
         </div>
       </section>
 
@@ -487,10 +528,10 @@
       <section aria-label="Expense Breakdown and Settlements" class="lg:col-span-7 flex flex-col gap-5">
 
         <!-- Empty State -->
-        <div id="emptyState" class="glass rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[420px]">
-          <div class="w-14 h-14 rounded-2xl glass-pill flex items-center justify-center text-2xl mb-4" aria-hidden="true">🧾</div>
-          <h2 class="text-base font-semibold text-slate-200">No Expenses Parsed Yet</h2>
-          <p class="text-sm text-slate-400 max-w-md mt-1">Click one of the sample buttons on the left or type your own daily spending notes, then hit <strong class="text-sky-400">Parse &amp; Split with AI</strong>.</p>
+        <div id="emptyState" class="clay-card p-10 text-center flex flex-col items-center justify-center min-h-[420px]">
+          <div class="w-16 h-16 rounded-3xl clay-pill flex items-center justify-center text-3xl mb-4" aria-hidden="true">🧮</div>
+          <h2 class="text-lg font-bold text-white">Ready for Your Expense Breakdown</h2>
+          <p class="text-sm text-slate-300 max-w-md mt-1.5">Pick a sample scenario on the left or write your day's expenses, then tap <strong class="text-sky-300">Parse, Calculate &amp; Split</strong> to see the full ledger.</p>
         </div>
 
         <!-- Results Dashboard -->
@@ -498,67 +539,97 @@
 
           <!-- KPI Summary Cards -->
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-            <div class="glass rounded-2xl p-4">
-              <p class="text-xs text-slate-400">Total Group Spend</p>
+            <div class="clay-card clay-kpi-sky p-4">
+              <p class="text-xs font-medium text-sky-200/90">Total Group Spend</p>
               <p id="totalSpend" class="num-tabular text-2xl font-extrabold text-white mt-1">₹0</p>
+              <p id="itemCountMeta" class="text-[11px] text-sky-200/75 mt-0.5">0 items</p>
             </div>
-            <div class="glass rounded-2xl p-4">
-              <p class="text-xs text-slate-400">Your Personal Share</p>
-              <p id="myShare" class="num-tabular text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
+            <div class="clay-card clay-kpi-mint p-4">
+              <p class="text-xs font-medium text-emerald-200/90">Your Fair Share</p>
+              <p id="myShare" class="num-tabular text-2xl font-extrabold text-emerald-200 mt-1">₹0</p>
+              <p id="myNetMeta" class="text-[11px] text-emerald-200/80 mt-0.5">Net: ₹0</p>
             </div>
-            <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
-              <p class="text-xs text-slate-400">Top Category</p>
-              <p id="topCategory" class="num-tabular text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
+            <div class="clay-card clay-kpi-berry p-4 col-span-2 sm:col-span-1">
+              <p class="text-xs font-medium text-purple-200/90">Top Category</p>
+              <p id="topCategory" class="num-tabular text-lg font-bold text-purple-200 mt-1.5 truncate">—</p>
+              <p id="memberCountMeta" class="text-[11px] text-purple-200/75 mt-0.5">0 members</p>
             </div>
           </div>
 
           <!-- Settlements (Who owes whom) -->
-          <div class="glass rounded-2xl p-5">
+          <div class="clay-card p-5">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-sm font-semibold text-slate-100">🤝 Smart Settlements</h2>
-                <p class="text-xs text-slate-400">Simplified transfers</p>
+                <h2 class="text-sm font-bold text-white">🤝 Simplified Settlements</h2>
+                <p class="text-xs text-slate-300">Minimum transfers to settle everyone</p>
               </div>
-              <button id="copySettlementsBtn" type="button" onclick="copySettlementsSummary()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-emerald-300 transition">
+              <button id="copySettlementsBtn" type="button" onclick="copySettlementsSummary()" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-emerald-300 font-semibold">
                 📋 Copy Summary
               </button>
             </div>
             <div id="settlementsList" class="space-y-2"></div>
           </div>
 
-          <!-- Categorized Expense Table -->
-          <div class="glass rounded-2xl p-5 overflow-hidden">
+          <!-- Detailed Member Calculation Ledger -->
+          <div class="clay-card p-5 overflow-hidden">
             <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-semibold text-slate-100">📊 Itemized Breakdown</h2>
-              <button type="button" onclick="downloadCSV()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-sky-300 transition">
+              <div>
+                <h2 class="text-sm font-bold text-white">🧮 Member Calculation Ledger</h2>
+                <p class="text-xs text-slate-300">Paid out vs. fair share &amp; net balance per person</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/15 text-slate-300">
+                    <th scope="col" class="pb-2.5 font-semibold">Member</th>
+                    <th scope="col" class="pb-2.5 font-semibold text-right">Paid</th>
+                    <th scope="col" class="pb-2.5 font-semibold text-right">Fair Share</th>
+                    <th scope="col" class="pb-2.5 font-semibold text-right">Net Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody" class="divide-y divide-white/10"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Categorized Expense Table -->
+          <div class="clay-card p-5 overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-bold text-white">📊 Detailed Item Breakdown</h2>
+                <p class="text-xs text-slate-300">Includes per-person split cost on shared items</p>
+              </div>
+              <button type="button" onclick="downloadCSV()" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-sky-200 font-semibold">
                 ⬇ Export CSV
               </button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-white/10 text-slate-400">
-                    <th scope="col" class="pb-2.5 font-medium">Item</th>
-                    <th scope="col" class="pb-2.5 font-medium">Category</th>
-                    <th scope="col" class="pb-2.5 font-medium">Paid By</th>
-                    <th scope="col" class="pb-2.5 font-medium">Split With</th>
-                    <th scope="col" class="pb-2.5 font-medium text-right">Amount</th>
+                  <tr class="border-b border-white/15 text-slate-300">
+                    <th scope="col" class="pb-2.5 font-semibold">Item</th>
+                    <th scope="col" class="pb-2.5 font-semibold">Category</th>
+                    <th scope="col" class="pb-2.5 font-semibold">Paid By</th>
+                    <th scope="col" class="pb-2.5 font-semibold">Split With</th>
+                    <th scope="col" class="pb-2.5 font-semibold text-right">Per Head</th>
+                    <th scope="col" class="pb-2.5 font-semibold text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody id="expenseTableBody" class="divide-y divide-white/[0.06]"></tbody>
+                <tbody id="expenseTableBody" class="divide-y divide-white/10"></tbody>
               </table>
             </div>
           </div>
 
           <!-- Category Bars + AI Insight -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass rounded-2xl p-5">
-              <h2 class="text-sm font-semibold text-slate-100 mb-3">📈 Category Split</h2>
+            <div class="clay-card p-5">
+              <h2 class="text-sm font-bold text-white mb-3">📈 Category Breakdown</h2>
               <div id="categoryBars" class="space-y-3"></div>
             </div>
 
-            <div class="glass-coach rounded-2xl p-5">
-              <h2 class="text-sm font-semibold text-indigo-200 mb-2">💡 AI Budget Coach</h2>
+            <div class="clay-coach p-5">
+              <h2 class="text-sm font-bold text-pink-200 mb-2">💡 AI Budget Coach</h2>
               <p id="aiAdvice" class="text-xs text-slate-100 leading-relaxed"></p>
             </div>
           </div>
@@ -567,8 +638,8 @@
       </section>
     </main>
 
-    <footer class="glass-header py-4 text-center text-xs text-slate-400">
-      Built for <strong class="text-slate-200">Prompt Wars (GDGoC NSEC × Hack2Skill)</strong> • Powered by Google Gemini
+    <footer class="clay-header py-4 text-center text-xs text-slate-300">
+      Built for <strong class="text-white">Prompt Wars (GDGoC NSEC × Hack2Skill)</strong> • Powered by Google Gemini
     </footer>
   </div>
 
@@ -578,6 +649,15 @@
     const HISTORY_STORAGE_KEY = "splitmate_ai_history_v1";
     let currentParsedData = null;
     let introTimers = [];
+
+    const CATEGORY_BAR_STYLES = {
+      Commute: "from-sky-400 to-cyan-300",
+      Food: "from-pink-400 to-rose-400",
+      Academics: "from-indigo-400 to-violet-400",
+      Hangouts: "from-amber-400 to-orange-400",
+      Shopping: "from-fuchsia-400 to-purple-400",
+      Other: "from-emerald-400 to-teal-300"
+    };
 
     function clearIntroTimers() {
       introTimers.forEach(id => clearTimeout(id));
@@ -671,7 +751,7 @@
 
     const SAMPLES = [
       {
-        label: "College Commute & Canteen",
+        label: "Commute & Canteen",
         text: "Recharged metro smart card for ₹200. Took an auto to college gate for ₹30. Paid ₹360 for egg rolls and cold drinks at the canteen split equally between Me, Sourav, and Ananya. Sourav paid ₹150 for printout & lab file shared between Me and Sourav. Bus ticket back home ₹25.",
         demoResponse: {
           items: [
@@ -685,7 +765,7 @@
         }
       },
       {
-        label: "Weekend Hangout Split",
+        label: "Weekend Hangout",
         text: "Booked movie tickets for ₹640 paid by Me for Me and Kabir. Kabir paid ₹420 for burgers and fries split equally between Me, Kabir, and Riya. Shared Uber cab ₹270 paid by Riya split among all three.",
         demoResponse: {
           items: [
@@ -697,7 +777,7 @@
         }
       },
       {
-        label: "Semester & Hostel Run",
+        label: "Hostel & Semester",
         text: "Bought spiral notebooks and pens for ₹180 paid by Me. Ordered evening tea and samosas ₹140 paid by Me for Me, Dev, and Riya. Dev paid ₹240 for water cans and cleaning supplies shared by Me and Dev.",
         demoResponse: {
           items: [
@@ -745,10 +825,10 @@
       const badge = document.getElementById("modeBadge");
       if (isLive) {
         badge.textContent = "⚡ Live Gemini AI";
-        badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium";
+        badge.className = "clay-pill text-xs px-3 py-1 rounded-full text-emerald-300 font-semibold";
       } else {
-        badge.textContent = "Fallback Parser Active";
-        badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium";
+        badge.textContent = "Fallback Parser";
+        badge.className = "clay-pill text-xs px-3 py-1 rounded-full text-amber-300 font-semibold";
       }
     }
 
@@ -826,7 +906,7 @@
       history.forEach((entry, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "glass-pill w-full text-left flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 transition";
+        btn.className = "clay-pill w-full text-left flex items-center justify-between gap-2 rounded-xl px-3 py-2";
         btn.onclick = () => loadHistoryItem(idx);
 
         const label = document.createElement("span");
@@ -834,7 +914,7 @@
         label.textContent = entry.note;
 
         const meta = document.createElement("span");
-        meta.className = "num-tabular shrink-0 font-semibold text-sky-300";
+        meta.className = "num-tabular shrink-0 font-bold text-sky-300";
         meta.textContent = formatINR(entry.total);
 
         btn.append(label, meta);
@@ -975,7 +1055,7 @@ Expense Note:
       const text = document.getElementById("btnText");
       const spinner = document.getElementById("btnSpinner");
       btn.disabled = isLoading;
-      text.textContent = isLoading ? "Gemini AI Analyzing..." : "✨ Parse & Split with AI";
+      text.textContent = isLoading ? "Gemini AI Calculating..." : "✨ Parse, Calculate & Split";
       spinner.classList.toggle("hidden", !isLoading);
     }
 
@@ -992,12 +1072,17 @@ Expense Note:
       return Math.round((Number(num) || 0) * 100) / 100;
     }
 
-    function calculateExactSettlements(items) {
-      const balances = {};
-      const addBalance = (person, delta) => {
+    function buildMemberLedger(items) {
+      const map = {};
+      const ensureMember = (person) => {
         const key = normalizePerson(person);
-        balances[key] = (balances[key] || 0) + delta;
+        if (!map[key]) {
+          map[key] = { person: key, paid: 0, share: 0, net: 0 };
+        }
+        return map[key];
       };
+
+      ensureMember("Me");
 
       items.forEach(row => {
         const amt = Number(row.amount) || 0;
@@ -1006,23 +1091,37 @@ Expense Note:
         const payer = normalizePerson(row.paid_by || "Me");
         const rawSplit = Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"];
         const splitList = rawSplit.map(normalizePerson);
-        const perPersonShare = amt / splitList.length;
+        const perHead = amt / splitList.length;
 
-        addBalance(payer, amt);
+        ensureMember(payer).paid += amt;
         splitList.forEach(person => {
-          addBalance(person, -perPersonShare);
+          ensureMember(person).share += perHead;
         });
       });
 
+      return Object.values(map)
+        .map(entry => {
+          const paid = roundPaise(entry.paid);
+          const share = roundPaise(entry.share);
+          const net = roundPaise(paid - share);
+          return { person: entry.person, paid, share, net };
+        })
+        .sort((a, b) => {
+          if (a.person === "Me") return -1;
+          if (b.person === "Me") return 1;
+          return b.net - a.net;
+        });
+    }
+
+    function calculateExactSettlementsFromLedger(ledger) {
       const debtors = [];
       const creditors = [];
 
-      Object.entries(balances).forEach(([person, net]) => {
-        const rounded = roundPaise(net);
-        if (rounded < -0.01) {
-          debtors.push({ person, amount: Math.abs(rounded) });
-        } else if (rounded > 0.01) {
-          creditors.push({ person, amount: rounded });
+      ledger.forEach(entry => {
+        if (entry.net < -0.01) {
+          debtors.push({ person: entry.person, amount: Math.abs(entry.net) });
+        } else if (entry.net > 0.01) {
+          creditors.push({ person: entry.person, amount: entry.net });
         }
       });
 
@@ -1089,15 +1188,23 @@ Expense Note:
       const validCategories = new Set(["Commute", "Food", "Academics", "Hangouts", "Shopping", "Other"]);
       const items = (data.items || [])
         .filter(row => Number(row?.amount) > 0)
-        .map(row => ({
-          item: String(row.item || "Expense").trim(),
-          category: validCategories.has(row.category) ? row.category : "Other",
-          amount: roundPaise(row.amount),
-          paid_by: normalizePerson(row.paid_by || "Me"),
-          split_among: (Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"]).map(normalizePerson)
-        }));
-      const settlements = calculateExactSettlements(items);
-      currentParsedData = { ...data, items, settlements };
+        .map(row => {
+          const amount = roundPaise(row.amount);
+          const splitAmong = (Array.isArray(row.split_among) && row.split_among.length ? row.split_among : ["Me"]).map(normalizePerson);
+          const perHead = roundPaise(amount / splitAmong.length);
+          return {
+            item: String(row.item || "Expense").trim(),
+            category: validCategories.has(row.category) ? row.category : "Other",
+            amount,
+            paid_by: normalizePerson(row.paid_by || "Me"),
+            split_among: splitAmong,
+            perHead
+          };
+        });
+
+      const ledger = buildMemberLedger(items);
+      const settlements = calculateExactSettlementsFromLedger(ledger);
+      currentParsedData = { ...data, items, ledger, settlements };
 
       if (options.saveToHistory && options.note) {
         saveToHistory(options.note, currentParsedData);
@@ -1107,61 +1214,64 @@ Expense Note:
       document.getElementById("resultsDashboard").classList.remove("hidden");
 
       let total = 0;
-      let myShareTotal = 0;
       const catTotals = {};
 
       items.forEach(row => {
-        const amt = Number(row.amount) || 0;
-        total += amt;
-        catTotals[row.category] = (catTotals[row.category] || 0) + amt;
-
-        const splitList = row.split_among.length ? row.split_among : ["Me"];
-        if (splitList.includes("Me")) {
-          myShareTotal += amt / splitList.length;
-        }
+        total += row.amount;
+        catTotals[row.category] = (catTotals[row.category] || 0) + row.amount;
       });
 
       total = roundPaise(total);
-      myShareTotal = roundPaise(myShareTotal);
+      const meEntry = ledger.find(m => m.person === "Me") || { paid: 0, share: 0, net: 0 };
 
       document.getElementById("totalSpend").textContent = formatINR(total);
-      document.getElementById("myShare").textContent = formatINR(myShareTotal);
+      document.getElementById("itemCountMeta").textContent = `${items.length} ${items.length === 1 ? "item" : "items"} parsed`;
+      document.getElementById("myShare").textContent = formatINR(meEntry.share);
+
+      const netLabel = meEntry.net > 0.01
+        ? `Net: +${formatINR(meEntry.net)} to receive`
+        : meEntry.net < -0.01
+          ? `Net: -${formatINR(Math.abs(meEntry.net))} to pay`
+          : "Net: ₹0 (Settled)";
+      document.getElementById("myNetMeta").textContent = netLabel;
 
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       document.getElementById("topCategory").textContent = sortedCats.length ? `${sortedCats[0][0]} (${formatINR(sortedCats[0][1])})` : "—";
+      document.getElementById("memberCountMeta").textContent = `${ledger.length} ${ledger.length === 1 ? "person" : "people"} in split`;
 
+      // Settlements
       const settleEl = document.getElementById("settlementsList");
       settleEl.replaceChildren();
       if (settlements.length === 0) {
         const emptyMsg = document.createElement("p");
-        emptyMsg.className = "text-xs text-slate-400 glass-input rounded-xl p-3";
+        emptyMsg.className = "text-xs text-slate-300 clay-input rounded-2xl p-3";
         emptyMsg.textContent = "All expenses are personal or already settled—no pending transfers!";
         settleEl.appendChild(emptyMsg);
       } else {
         settlements.forEach(s => {
           const rowDiv = document.createElement("div");
-          rowDiv.className = "flex items-center justify-between glass-input rounded-xl px-3.5 py-2.5 text-xs";
+          rowDiv.className = "flex items-center justify-between clay-input rounded-2xl px-3.5 py-2.5 text-xs";
 
           const left = document.createElement("div");
           const isMeFrom = s.from.toLowerCase() === "me";
           const isMeTo = s.to.toLowerCase() === "me";
 
           const senderSpan = document.createElement("span");
-          senderSpan.className = "font-semibold text-rose-300";
+          senderSpan.className = "font-bold text-rose-300";
           senderSpan.textContent = isMeFrom ? "You" : s.from;
 
           const verbSpan = document.createElement("span");
-          verbSpan.className = "text-slate-400 mx-1";
+          verbSpan.className = "text-slate-300 mx-1.5";
           verbSpan.textContent = isMeFrom ? "pay" : "pays";
 
           const receiverSpan = document.createElement("span");
-          receiverSpan.className = "font-semibold text-emerald-300";
+          receiverSpan.className = "font-bold text-emerald-300";
           receiverSpan.textContent = isMeTo ? "you" : s.to;
 
           left.append(senderSpan, verbSpan, receiverSpan);
 
           const amtSpan = document.createElement("span");
-          amtSpan.className = "num-tabular font-bold text-sm text-white";
+          amtSpan.className = "num-tabular font-extrabold text-sm text-white";
           amtSpan.textContent = formatINR(s.amount);
 
           rowDiv.append(left, amtSpan);
@@ -1169,39 +1279,81 @@ Expense Note:
         });
       }
 
+      // Member Ledger Table
+      const ledgerBody = document.getElementById("ledgerTableBody");
+      ledgerBody.replaceChildren();
+      ledger.forEach(entry => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-white/[0.04] transition";
+
+        const tdPerson = document.createElement("td");
+        tdPerson.className = "py-2.5 pr-2 font-bold text-white";
+        tdPerson.textContent = entry.person === "Me" ? "Me (You)" : entry.person;
+
+        const tdPaid = document.createElement("td");
+        tdPaid.className = "num-tabular py-2.5 px-2 text-right text-sky-200 font-medium";
+        tdPaid.textContent = formatINR(entry.paid);
+
+        const tdShare = document.createElement("td");
+        tdShare.className = "num-tabular py-2.5 px-2 text-right text-slate-200 font-medium";
+        tdShare.textContent = formatINR(entry.share);
+
+        const tdNet = document.createElement("td");
+        tdNet.className = "num-tabular py-2.5 pl-2 text-right font-bold";
+        if (entry.net > 0.01) {
+          tdNet.classList.add("text-emerald-300");
+          tdNet.textContent = `+${formatINR(entry.net)}`;
+        } else if (entry.net < -0.01) {
+          tdNet.classList.add("text-rose-300");
+          tdNet.textContent = `-${formatINR(Math.abs(entry.net))}`;
+        } else {
+          tdNet.classList.add("text-slate-400");
+          tdNet.textContent = "₹0";
+        }
+
+        tr.append(tdPerson, tdPaid, tdShare, tdNet);
+        ledgerBody.appendChild(tr);
+      });
+
+      // Itemized Breakdown Table
       const tbody = document.getElementById("expenseTableBody");
       tbody.replaceChildren();
       items.forEach(row => {
         const tr = document.createElement("tr");
-        tr.className = "hover:bg-white/[0.03] transition";
+        tr.className = "hover:bg-white/[0.04] transition";
 
         const tdItem = document.createElement("td");
-        tdItem.className = "py-2.5 pr-2 font-medium text-slate-200";
+        tdItem.className = "py-2.5 pr-2 font-semibold text-slate-100";
         tdItem.textContent = row.item;
 
         const tdCat = document.createElement("td");
         tdCat.className = "py-2.5 pr-2";
         const badge = document.createElement("span");
-        badge.className = "glass-pill px-2 py-0.5 rounded-md text-slate-200 text-[11px]";
+        badge.className = "clay-pill px-2.5 py-0.5 rounded-lg text-slate-100 text-[11px] font-medium";
         badge.textContent = row.category;
         tdCat.appendChild(badge);
 
         const tdPayer = document.createElement("td");
-        tdPayer.className = "py-2.5 pr-2 text-slate-300";
+        tdPayer.className = "py-2.5 pr-2 text-sky-200";
         tdPayer.textContent = row.paid_by;
 
         const tdSplit = document.createElement("td");
-        tdSplit.className = "py-2.5 pr-2 text-slate-400";
-        tdSplit.textContent = (row.split_among || ["Me"]).join(", ");
+        tdSplit.className = "py-2.5 pr-2 text-slate-300";
+        tdSplit.textContent = row.split_among.join(", ");
+
+        const tdPerHead = document.createElement("td");
+        tdPerHead.className = "num-tabular py-2.5 px-2 text-right text-slate-300";
+        tdPerHead.textContent = formatINR(row.perHead);
 
         const tdAmt = document.createElement("td");
-        tdAmt.className = "num-tabular py-2.5 text-right font-semibold text-white";
+        tdAmt.className = "num-tabular py-2.5 pl-2 text-right font-bold text-white";
         tdAmt.textContent = formatINR(row.amount);
 
-        tr.append(tdItem, tdCat, tdPayer, tdSplit, tdAmt);
+        tr.append(tdItem, tdCat, tdPayer, tdSplit, tdPerHead, tdAmt);
         tbody.appendChild(tr);
       });
 
+      // Category Bars
       const barsEl = document.getElementById("categoryBars");
       barsEl.replaceChildren();
       sortedCats.forEach(([cat, amt]) => {
@@ -1209,23 +1361,24 @@ Expense Note:
         const wrap = document.createElement("div");
 
         const topRow = document.createElement("div");
-        topRow.className = "flex justify-between text-xs mb-1";
+        topRow.className = "flex justify-between text-xs mb-1.5";
 
         const catSpan = document.createElement("span");
-        catSpan.className = "text-slate-300 font-medium";
+        catSpan.className = "text-slate-100 font-semibold";
         catSpan.textContent = cat;
 
         const valSpan = document.createElement("span");
-        valSpan.className = "num-tabular text-slate-400";
+        valSpan.className = "num-tabular text-slate-300";
         valSpan.textContent = `${formatINR(amt)} (${pct}%)`;
 
         topRow.append(catSpan, valSpan);
 
         const track = document.createElement("div");
-        track.className = "w-full h-2 bg-slate-900/80 border border-white/5 rounded-full overflow-hidden";
+        track.className = "w-full h-2.5 clay-input rounded-full overflow-hidden";
 
         const fill = document.createElement("div");
-        fill.className = "h-full bg-gradient-to-r from-sky-400 to-indigo-400 rounded-full";
+        const barGrad = CATEGORY_BAR_STYLES[cat] || "from-sky-400 to-indigo-400";
+        fill.className = `h-full bg-gradient-to-r ${barGrad} rounded-full`;
         fill.style.width = `${pct}%`;
 
         track.appendChild(fill);
@@ -1242,14 +1395,15 @@ Expense Note:
 
     function downloadCSV() {
       if (!currentParsedData?.items) return;
-      const rows = [["Item", "Category", "Amount (INR)", "Paid By", "Split Among"]];
+      const rows = [["Item", "Category", "Paid By", "Split Among", "Per Head (INR)", "Total Amount (INR)"]];
       currentParsedData.items.forEach(i => {
         rows.push([
           escapeCSV(i.item),
           escapeCSV(i.category),
-          roundPaise(i.amount),
           escapeCSV(i.paid_by),
-          escapeCSV((i.split_among || []).join(", "))
+          escapeCSV((i.split_among || []).join(", ")),
+          roundPaise(i.perHead),
+          roundPaise(i.amount)
         ]);
       });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
