@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="SPLITMATE AI LOGO.jpg" />
+  <link rel="icon" href="./logo.jpg" />
   <title>SplitMate AI — Smart Student Expense & Commute Splitter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,7 +257,11 @@
     <!-- Stage 1: Custom Logo -->
     <div class="intro-logo-wrap">
       <div class="intro-logo-card">
-        <img src="SPLITMATE AI LOGO.jpg" alt="SplitMate AI Logo" />
+        <img id="introLogoImg" src="./logo.jpg" alt="SplitMate AI Logo" />
+        <div id="introLogoFallback" class="hidden w-full h-full bg-slate-950 flex flex-col items-center justify-center">
+          <span class="text-4xl font-extrabold gradient-text leading-none">₹</span>
+          <span class="text-xs font-bold tracking-[0.22em] uppercase text-sky-300 mt-2">SPLITMATE AI</span>
+        </div>
         <div class="intro-logo-vignette" aria-hidden="true"></div>
       </div>
     </div>
@@ -293,7 +297,8 @@
     <header class="glass-header sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <img src="SPLITMATE AI LOGO.jpg" alt="SplitMate AI" class="h-10 w-auto rounded-lg border border-white/15 object-cover shadow-lg shadow-sky-500/15" />
+          <img id="navLogoImg" src="./logo.jpg" alt="SplitMate AI" class="h-10 w-auto rounded-lg border border-white/15 object-cover shadow-lg shadow-sky-500/15" />
+          <div id="navLogoFallback" class="hidden w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-sky-500/20" aria-hidden="true">₹</div>
           <div>
             <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
             <p class="text-xs text-slate-400">Natural-Language Expense &amp; Commute Splitter</p>
@@ -488,6 +493,30 @@
     const HISTORY_STORAGE_KEY = "splitmate_ai_history_v1";
     let currentParsedData = null;
     let introTimers = [];
+
+    (function wireLogoFallback() {
+      const candidates = ["./logo.jpg", "./logo.png", "./logo.jpeg", "./logo.JPG"];
+      function attach(imgId, fallbackId, hideClass) {
+        const img = document.getElementById(imgId);
+        const fallback = document.getElementById(fallbackId);
+        if (!img) return;
+        let idx = 0;
+        img.addEventListener("error", () => {
+          idx += 1;
+          if (idx < candidates.length) {
+            img.src = candidates[idx];
+          } else {
+            img.classList.add("hidden");
+            if (fallback) {
+              fallback.classList.remove("hidden");
+              if (hideClass) fallback.classList.add("flex");
+            }
+          }
+        });
+      }
+      attach("introLogoImg", "introLogoFallback", false);
+      attach("navLogoImg", "navLogoFallback", true);
+    })();
 
     function clearIntroTimers() {
       introTimers.forEach(id => clearTimeout(id));
