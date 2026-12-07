@@ -20,12 +20,16 @@
       color: #f1f5f9;
     }
 
+    .num-tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
     #cursorSpotlight {
       position: fixed;
       top: 0;
       left: 0;
-      width: 440px;
-      height: 440px;
+      width: 420px;
+      height: 420px;
       border-radius: 9999px;
       pointer-events: none;
       z-index: 5;
@@ -33,9 +37,9 @@
       transform: translate3d(-9999px, -9999px, 0);
       background: radial-gradient(
         circle,
-        rgba(56, 189, 248, 0.17) 0%,
-        rgba(129, 140, 248, 0.11) 38%,
-        rgba(192, 132, 252, 0.05) 60%,
+        rgba(56, 189, 248, 0.16) 0%,
+        rgba(129, 140, 248, 0.1) 38%,
+        rgba(192, 132, 252, 0.04) 60%,
         transparent 75%
       );
       filter: blur(18px);
@@ -86,6 +90,32 @@
 
     #introOverlay[data-stage="2"] .intro-logo-wrap {
       transform: scale(0.84) translateY(-10px);
+    }
+
+    .intro-orbit-ring {
+      position: absolute;
+      inset: -18px;
+      border-radius: 2.1rem;
+      border: 1px dashed rgba(125, 211, 252, 0.32);
+      pointer-events: none;
+      animation: orbitSpin 12s linear infinite;
+    }
+
+    .intro-orbit-dot {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .intro-logo-card {
@@ -154,6 +184,7 @@
     @media (prefers-reduced-motion: reduce) {
       #introOverlay,
       .intro-logo-wrap,
+      .intro-orbit-ring,
       .intro-desc-wrap,
       .intro-progress-fill,
       #appShell {
@@ -172,6 +203,11 @@
       box-shadow:
         inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
         0 14px 34px -10px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .glass:hover {
+      border-color: rgba(125, 211, 252, 0.22);
     }
 
     .glass-header {
@@ -243,6 +279,9 @@
 
     <!-- Stage 1: Custom SMAI / SplitMate AI Vector Logo -->
     <div class="intro-logo-wrap">
+      <div class="intro-orbit-ring" aria-hidden="true">
+        <div class="intro-orbit-dot"></div>
+      </div>
       <div class="intro-logo-card">
         <svg viewBox="0 0 360 175" class="w-full h-auto block" role="img" aria-label="SMAI SplitMate AI Logo">
           <defs>
@@ -461,15 +500,15 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             <div class="glass rounded-2xl p-4">
               <p class="text-xs text-slate-400">Total Group Spend</p>
-              <p id="totalSpend" class="text-2xl font-extrabold text-white mt-1">₹0</p>
+              <p id="totalSpend" class="num-tabular text-2xl font-extrabold text-white mt-1">₹0</p>
             </div>
             <div class="glass rounded-2xl p-4">
               <p class="text-xs text-slate-400">Your Personal Share</p>
-              <p id="myShare" class="text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
+              <p id="myShare" class="num-tabular text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
             </div>
             <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
               <p class="text-xs text-slate-400">Top Category</p>
-              <p id="topCategory" class="text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
+              <p id="topCategory" class="num-tabular text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
             </div>
           </div>
 
@@ -595,7 +634,7 @@
         return;
       }
 
-      const size = 440;
+      const size = 420;
       const half = size / 2;
       let targetX = -9999;
       let targetY = -9999;
@@ -795,7 +834,7 @@
         label.textContent = entry.note;
 
         const meta = document.createElement("span");
-        meta.className = "shrink-0 font-semibold text-sky-300";
+        meta.className = "num-tabular shrink-0 font-semibold text-sky-300";
         meta.textContent = formatINR(entry.total);
 
         btn.append(label, meta);
@@ -1122,7 +1161,7 @@ Expense Note:
           left.append(senderSpan, verbSpan, receiverSpan);
 
           const amtSpan = document.createElement("span");
-          amtSpan.className = "font-bold text-sm text-white";
+          amtSpan.className = "num-tabular font-bold text-sm text-white";
           amtSpan.textContent = formatINR(s.amount);
 
           rowDiv.append(left, amtSpan);
@@ -1156,7 +1195,7 @@ Expense Note:
         tdSplit.textContent = (row.split_among || ["Me"]).join(", ");
 
         const tdAmt = document.createElement("td");
-        tdAmt.className = "py-2.5 text-right font-semibold text-white";
+        tdAmt.className = "num-tabular py-2.5 text-right font-semibold text-white";
         tdAmt.textContent = formatINR(row.amount);
 
         tr.append(tdItem, tdCat, tdPayer, tdSplit, tdAmt);
@@ -1177,7 +1216,7 @@ Expense Note:
         catSpan.textContent = cat;
 
         const valSpan = document.createElement("span");
-        valSpan.className = "text-slate-400";
+        valSpan.className = "num-tabular text-slate-400";
         valSpan.textContent = `${formatINR(amt)} (${pct}%)`;
 
         topRow.append(catSpan, valSpan);
