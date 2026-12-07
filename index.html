@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="./logo.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b132b'/><text x='50' y='67' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='42' text-anchor='middle' fill='%2338bdf8'>SM</text></svg>" />
   <title>SplitMate AI — Smart Student Expense & Commute Splitter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,29 +90,16 @@
 
     .intro-logo-card {
       position: relative;
-      width: 19rem;
-      max-width: 82vw;
-      aspect-ratio: 16 / 9;
+      width: 20rem;
+      max-width: 85vw;
+      padding: 1.5rem 1.75rem;
       border-radius: 1.5rem;
-      overflow: hidden;
-      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.45), rgba(11, 18, 36, 0.92));
+      border: 1px solid rgba(125, 211, 252, 0.32);
       box-shadow:
-        0 0 48px rgba(56, 189, 248, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 0 48px rgba(56, 189, 248, 0.25),
         0 20px 45px -12px rgba(0, 0, 0, 0.75);
-    }
-
-    .intro-logo-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .intro-logo-vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, transparent 48%, rgba(7, 11, 20, 0.62) 100%);
-      pointer-events: none;
     }
 
     .intro-desc-wrap {
@@ -254,15 +241,57 @@
       Skip Intro →
     </button>
 
-    <!-- Stage 1: Custom Logo -->
+    <!-- Stage 1: Custom SMAI / SplitMate AI Vector Logo -->
     <div class="intro-logo-wrap">
       <div class="intro-logo-card">
-        <img id="introLogoImg" src="./logo.jpg" alt="SplitMate AI Logo" />
-        <div id="introLogoFallback" class="hidden w-full h-full bg-slate-950 flex-col items-center justify-center">
-          <span class="text-4xl font-extrabold gradient-text leading-none">₹</span>
-          <span class="text-xs font-bold tracking-[0.22em] uppercase text-sky-300 mt-2">SPLITMATE AI</span>
-        </div>
-        <div class="intro-logo-vignette" aria-hidden="true"></div>
+        <svg viewBox="0 0 360 175" class="w-full h-auto block" role="img" aria-label="SMAI SplitMate AI Logo">
+          <defs>
+            <linearGradient id="smaiGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="55%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#7dd3fc" />
+            </linearGradient>
+            <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Neural Network Nodes on Left of S -->
+          <g stroke="#38bdf8" stroke-width="1.6" opacity="0.85" filter="url(#nodeGlow)">
+            <line x1="78" y1="36" x2="62" y2="54" />
+            <line x1="78" y1="36" x2="88" y2="56" />
+            <line x1="62" y1="54" x2="56" y2="78" />
+            <line x1="62" y1="54" x2="88" y2="56" />
+            <line x1="56" y1="78" x2="72" y2="96" />
+            <line x1="88" y1="56" x2="72" y2="96" />
+            <circle cx="78" cy="36" r="4" fill="#7dd3fc" />
+            <circle cx="62" cy="54" r="3.5" fill="#38bdf8" />
+            <circle cx="88" cy="56" r="3.5" fill="#818cf8" />
+            <circle cx="56" cy="78" r="4.5" fill="#bae6fd" />
+            <circle cx="72" cy="96" r="3.5" fill="#6366f1" />
+          </g>
+
+          <!-- Monogram Letters: S M A I -->
+          <text x="84" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#ffffff" letter-spacing="-3">S</text>
+          <text x="136" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="url(#smaiGrad)" letter-spacing="-3">MA</text>
+          <text x="256" y="106" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#ffffff">I</text>
+
+          <!-- Upward Growth Arrows -->
+          <g fill="url(#smaiGrad)">
+            <path d="M164 82 L195 50 L187 43 L210 39 L206 62 L199 55 L170 86 Z" />
+            <path d="M196 92 L244 38 L235 31 L262 25 L256 52 L248 44 L203 97 Z" />
+          </g>
+
+          <!-- Wordmark: SplitMate AI -->
+          <text x="180" y="148" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="31" letter-spacing="-0.5">
+            <tspan fill="#ffffff">SplitMate </tspan>
+            <tspan fill="url(#smaiGrad)">AI</tspan>
+          </text>
+        </svg>
       </div>
     </div>
 
@@ -297,8 +326,25 @@
     <header class="glass-header sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <img id="navLogoImg" src="./logo.jpg" alt="SplitMate AI" class="h-10 w-auto rounded-lg border border-white/15 object-cover shadow-lg shadow-sky-500/15" />
-          <div id="navLogoFallback" class="hidden w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-sky-500/20" aria-hidden="true">₹</div>
+          <div class="w-11 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-indigo-950 border border-sky-400/25 flex items-center justify-center shadow-lg shadow-sky-500/15 px-1" aria-hidden="true">
+            <svg viewBox="0 0 120 60" class="w-full h-auto">
+              <defs>
+                <linearGradient id="navSmaiGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <circle cx="12" cy="18" r="2.5" fill="#7dd3fc" />
+              <circle cx="8" cy="30" r="2.5" fill="#38bdf8" />
+              <circle cx="13" cy="42" r="2.5" fill="#818cf8" />
+              <line x1="12" y1="18" x2="8" y2="30" stroke="#38bdf8" stroke-width="1.2" />
+              <line x1="8" y1="30" x2="13" y2="42" stroke="#38bdf8" stroke-width="1.2" />
+              <text x="18" y="42" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="32" fill="#ffffff">S</text>
+              <text x="40" y="42" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="32" fill="url(#navSmaiGrad)">MA</text>
+              <text x="92" y="42" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="32" fill="#ffffff">I</text>
+              <path d="M56 36 L82 12 L77 8 L90 6 L88 19 L84 15 L60 39 Z" fill="#38bdf8" />
+            </svg>
+          </div>
           <div>
             <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
             <p class="text-xs text-slate-400">Natural-Language Expense &amp; Commute Splitter</p>
@@ -493,30 +539,6 @@
     const HISTORY_STORAGE_KEY = "splitmate_ai_history_v1";
     let currentParsedData = null;
     let introTimers = [];
-
-    (function wireLogoFallback() {
-      const candidates = ["./logo.jpg", "./logo.png", "./logo.jpeg", "./logo.JPG"];
-      function attach(imgId, fallbackId, hideClass) {
-        const img = document.getElementById(imgId);
-        const fallback = document.getElementById(fallbackId);
-        if (!img) return;
-        let idx = 0;
-        img.addEventListener("error", () => {
-          idx += 1;
-          if (idx < candidates.length) {
-            img.src = candidates[idx];
-          } else {
-            img.classList.add("hidden");
-            if (fallback) {
-              fallback.classList.remove("hidden");
-              if (hideClass) fallback.classList.add("flex");
-            }
-          }
-        });
-      }
-      attach("introLogoImg", "introLogoFallback", false);
-      attach("navLogoImg", "navLogoFallback", true);
-    })();
 
     function clearIntroTimers() {
       introTimers.forEach(id => clearTimeout(id));
