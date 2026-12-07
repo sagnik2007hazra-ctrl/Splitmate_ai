@@ -153,6 +153,93 @@
       transform: translateY(1px);
     }
 
+    /* Feedback Modal & Glowing Star Rating */
+    #feedbackModal {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(5, 8, 18, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #feedbackModal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .feedback-dialog-card {
+      width: 100%;
+      max-width: 27rem;
+      border-radius: 2rem;
+      padding: 1.75rem;
+      background: linear-gradient(155deg, rgba(35, 45, 82, 0.94), rgba(15, 23, 42, 0.94));
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        inset 0 3px 8px rgba(255, 255, 255, 0.22),
+        inset 0 -6px 12px rgba(2, 6, 23, 0.65),
+        0 26px 55px -12px rgba(56, 189, 248, 0.32);
+      transform: scale(0.9) translateY(18px);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #feedbackModal.open .feedback-dialog-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .star-btn {
+      width: 3.1rem;
+      height: 3.1rem;
+      border-radius: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      color: rgba(148, 163, 184, 0.38);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.18);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.5),
+        0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      cursor: pointer;
+    }
+
+    .star-btn:hover {
+      transform: translateY(-3px) scale(1.08);
+    }
+
+    .star-btn.lit {
+      color: #fde047;
+      background: linear-gradient(155deg, rgba(250, 204, 21, 0.26), rgba(245, 158, 11, 0.16));
+      border-color: rgba(253, 224, 71, 0.75);
+      text-shadow:
+        0 0 12px rgba(253, 224, 71, 0.95),
+        0 0 24px rgba(245, 158, 11, 0.75);
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.35),
+        0 0 22px rgba(250, 204, 21, 0.45);
+      transform: scale(1.06);
+    }
+
+    .mood-stage-pill {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mood-emoji-pop {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     /* 3-Stage Intro Overlay */
     #introOverlay {
       position: fixed;
@@ -297,7 +384,10 @@
       #appShell,
       .clay-card,
       .clay-pill,
-      .clay-cta {
+      .clay-cta,
+      #feedbackModal,
+      .feedback-dialog-card,
+      .star-btn {
         transition: none !important;
         animation: none !important;
       }
@@ -398,6 +488,57 @@
     </div>
   </div>
 
+  <!-- First-Time User Vibe Feedback Modal -->
+  <div id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" aria-describedby="feedbackSubtitle">
+    <div class="feedback-dialog-card relative">
+      <button type="button" onclick="dismissFeedbackModal()" aria-label="Close feedback popup" class="clay-pill absolute top-4 right-4 w-8 h-8 rounded-full text-xs text-slate-300 hover:text-white flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="text-center">
+        <span id="feedbackDemoBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] font-semibold text-amber-200">
+          ✨ Previewing 5 → 0 Glow Scale
+        </span>
+        <h2 id="feedbackTitle" class="text-xl font-extrabold text-white mt-3">How's Your First Split Vibe?</h2>
+        <p id="feedbackSubtitle" class="text-xs text-slate-300 mt-1">Watch the 5-to-0 glow preview, then tap a star to lock in your mood.</p>
+      </div>
+
+      <!-- 5 Glowing Stars Row -->
+      <div id="starGroup" role="radiogroup" aria-label="Rate SplitMate AI from 1 to 5 stars" class="flex items-center justify-center gap-2.5 mt-5">
+        <button type="button" class="star-btn" data-star="1" role="radio" aria-checked="false" aria-label="1 star" onclick="selectFeedbackRating(1)" onmouseenter="previewFeedbackRating(1)" onmouseleave="restoreFeedbackRating()">★</button>
+        <button type="button" class="star-btn" data-star="2" role="radio" aria-checked="false" aria-label="2 stars" onclick="selectFeedbackRating(2)" onmouseenter="previewFeedbackRating(2)" onmouseleave="restoreFeedbackRating()">★</button>
+        <button type="button" class="star-btn" data-star="3" role="radio" aria-checked="false" aria-label="3 stars" onclick="selectFeedbackRating(3)" onmouseenter="previewFeedbackRating(3)" onmouseleave="restoreFeedbackRating()">★</button>
+        <button type="button" class="star-btn" data-star="4" role="radio" aria-checked="false" aria-label="4 stars" onclick="selectFeedbackRating(4)" onmouseenter="previewFeedbackRating(4)" onmouseleave="restoreFeedbackRating()">★</button>
+        <button type="button" class="star-btn" data-star="5" role="radio" aria-checked="false" aria-label="5 stars" onclick="selectFeedbackRating(5)" onmouseenter="previewFeedbackRating(5)" onmouseleave="restoreFeedbackRating()">★</button>
+      </div>
+
+      <!-- Dynamic Mood Emoji Indicator -->
+      <div id="moodDisplay" aria-live="polite" class="mood-stage-pill clay-input mt-4 rounded-2xl px-4 py-3 text-center">
+        <div class="text-3xl leading-none">
+          <span id="moodEmoji" class="mood-emoji-pop">🤩</span>
+        </div>
+        <p id="moodLabel" class="text-xs font-bold text-amber-200 mt-1.5">5 / 5 Stars — Pure Vibe! Glowing high</p>
+        <p id="moodHint" class="text-[11px] text-slate-400 mt-0.5">Lit stars = high satisfaction • Dim stars = unrated</p>
+      </div>
+
+      <!-- Optional Quick Note -->
+      <div class="mt-4">
+        <label for="feedbackComment" class="sr-only">Optional feedback note</label>
+        <input id="feedbackComment" type="text" maxlength="140" placeholder="Quick thought? (e.g. Fast Hinglish split!)" class="clay-input w-full rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+      </div>
+
+      <div class="mt-4 flex items-center gap-2.5">
+        <button type="button" onclick="dismissFeedbackModal()" class="clay-pill flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-300">
+          Maybe Later
+        </button>
+        <button id="submitFeedbackBtn" type="button" onclick="submitFeedback()" class="clay-cta flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white">
+          Send Vibe ✨
+        </button>
+      </div>
+      <p id="feedbackStatusMsg" role="status" aria-live="polite" class="hidden mt-2.5 text-center text-xs font-semibold text-emerald-300"></p>
+    </div>
+  </div>
+
   <!-- Stage 3: Main Application Shell -->
   <div id="appShell" class="min-h-screen flex flex-col flex-1">
 
@@ -435,6 +576,9 @@
           <span id="modeBadge" role="status" aria-live="polite" class="clay-pill text-xs px-3 py-1 rounded-full text-emerald-300 font-semibold">
             ⚡ Live Gemini AI
           </span>
+          <button id="openFeedbackBtn" type="button" onclick="openFeedbackModal(true)" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-amber-200 hover:text-white font-semibold" title="Open interactive star & mood feedback">
+            ⭐ Rate App
+          </button>
           <button type="button" onclick="replayIntro()" class="clay-pill text-xs px-3 py-1.5 rounded-xl text-sky-200 hover:text-white font-medium" title="Replay 3-stage intro">
             ✨ Intro
           </button>
@@ -647,8 +791,22 @@
     const PROXY_URL = "https://splitmate-ai-proxy.sagnik2007hazra.workers.dev";
     const PRIMARY_MODEL = "gemini-3.5-flash-lite";
     const HISTORY_STORAGE_KEY = "splitmate_ai_history_v1";
+    const FEEDBACK_SEEN_KEY = "splitmate_ai_feedback_seen_v1";
+    const FEEDBACK_DATA_KEY = "splitmate_ai_feedback_data_v1";
     let currentParsedData = null;
     let introTimers = [];
+    let feedbackDemoTimers = [];
+    let selectedRating = 0;
+    let firstSplitTriggeredFeedback = false;
+
+    const MOOD_SCALE = {
+      0: { emoji: "😶", label: "0 / 5 Stars — Unrated (Dim Stars)", color: "text-slate-300" },
+      1: { emoji: "😞", label: "1 / 5 Stars — Rough Vibe (Low Rating)", color: "text-rose-300" },
+      2: { emoji: "😕", label: "2 / 5 Stars — Needs Polish", color: "text-orange-300" },
+      3: { emoji: "🙂", label: "3 / 5 Stars — Pretty Good", color: "text-sky-300" },
+      4: { emoji: "😄", label: "4 / 5 Stars — Loving the Split!", color: "text-emerald-300" },
+      5: { emoji: "🤩", label: "5 / 5 Stars — Pure Vibe! Glowing High", color: "text-amber-200" }
+    };
 
     const CATEGORY_BAR_STYLES = {
       Commute: "from-sky-400 to-cyan-300",
@@ -658,6 +816,174 @@
       Shopping: "from-fuchsia-400 to-purple-400",
       Other: "from-emerald-400 to-teal-300"
     };
+
+    function clearFeedbackDemoTimers() {
+      feedbackDemoTimers.forEach(id => clearTimeout(id));
+      feedbackDemoTimers = [];
+    }
+
+    function applyStarVisuals(rating, isDemo = false) {
+      const normalized = Math.max(0, Math.min(5, Number(rating) || 0));
+      const buttons = document.querySelectorAll("#starGroup .star-btn");
+      buttons.forEach(btn => {
+        const starVal = Number(btn.getAttribute("data-star"));
+        const isLit = starVal <= normalized;
+        btn.classList.toggle("lit", isLit);
+        if (!isDemo) {
+          btn.setAttribute("aria-checked", String(starVal === selectedRating));
+        }
+      });
+
+      const mood = MOOD_SCALE[normalized] || MOOD_SCALE[0];
+      const emojiEl = document.getElementById("moodEmoji");
+      const labelEl = document.getElementById("moodLabel");
+      if (emojiEl) {
+        emojiEl.textContent = mood.emoji;
+        emojiEl.style.transform = "scale(1.22)";
+        setTimeout(() => {
+          emojiEl.style.transform = "scale(1)";
+        }, 160);
+      }
+      if (labelEl) {
+        labelEl.textContent = mood.label;
+        labelEl.className = `text-xs font-bold mt-1.5 ${mood.color}`;
+      }
+    }
+
+    function runFiveToZeroStarDemo() {
+      clearFeedbackDemoTimers();
+      const badge = document.getElementById("feedbackDemoBadge");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reducedMotion) {
+        if (badge) badge.textContent = "⭐ Tap a star to rate your experience";
+        applyStarVisuals(selectedRating, false);
+        return;
+      }
+
+      if (badge) {
+        badge.classList.remove("hidden");
+        badge.textContent = "✨ Auto Demo: 5 ★ Glowing → 0 ★ Unrated";
+      }
+
+      const sequence = [5, 4, 3, 2, 1, 0];
+      sequence.forEach((stepRating, idx) => {
+        feedbackDemoTimers.push(setTimeout(() => {
+          applyStarVisuals(stepRating, true);
+          if (stepRating === 0 && badge) {
+            badge.textContent = "👆 Now tap 1–5 stars to light up your mood!";
+          }
+        }, idx * 430));
+      });
+    }
+
+    function openFeedbackModal(replayDemo = true) {
+      const modal = document.getElementById("feedbackModal");
+      const statusMsg = document.getElementById("feedbackStatusMsg");
+      if (!modal) return;
+
+      if (statusMsg) statusMsg.classList.add("hidden");
+      modal.classList.add("open");
+
+      if (replayDemo) {
+        selectedRating = 0;
+        runFiveToZeroStarDemo();
+      } else {
+        applyStarVisuals(selectedRating, false);
+      }
+    }
+
+    function dismissFeedbackModal() {
+      clearFeedbackDemoTimers();
+      const modal = document.getElementById("feedbackModal");
+      if (modal) modal.classList.remove("open");
+      try {
+        localStorage.setItem(FEEDBACK_SEEN_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function previewFeedbackRating(rating) {
+      clearFeedbackDemoTimers();
+      const badge = document.getElementById("feedbackDemoBadge");
+      if (badge) badge.textContent = "✨ Hovering Rating Preview";
+      applyStarVisuals(rating, true);
+    }
+
+    function restoreFeedbackRating() {
+      const badge = document.getElementById("feedbackDemoBadge");
+      if (selectedRating > 0 && badge) {
+        badge.textContent = `⭐ Selected ${selectedRating} / 5 Stars`;
+      }
+      applyStarVisuals(selectedRating, false);
+    }
+
+    function selectFeedbackRating(rating) {
+      clearFeedbackDemoTimers();
+      selectedRating = rating;
+      const badge = document.getElementById("feedbackDemoBadge");
+      if (badge) badge.textContent = `⭐ Selected ${rating} / 5 Stars`;
+      applyStarVisuals(rating, false);
+    }
+
+    function submitFeedback() {
+      const statusMsg = document.getElementById("feedbackStatusMsg");
+      if (selectedRating <= 0) {
+        if (statusMsg) {
+          statusMsg.textContent = "Tap at least 1 glowing star first!";
+          statusMsg.className = "mt-2.5 text-center text-xs font-semibold text-amber-300";
+          statusMsg.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const comment = (document.getElementById("feedbackComment")?.value || "").trim();
+      const payload = {
+        rating: selectedRating,
+        mood: MOOD_SCALE[selectedRating]?.emoji || "⭐",
+        comment,
+        submittedAt: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(FEEDBACK_DATA_KEY, JSON.stringify(payload));
+        localStorage.setItem(FEEDBACK_SEEN_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+
+      const openBtn = document.getElementById("openFeedbackBtn");
+      if (openBtn) {
+        openBtn.textContent = `${payload.mood} ${selectedRating}★ Rated`;
+      }
+
+      if (statusMsg) {
+        statusMsg.textContent = `Thanks! Saved your ${selectedRating}★ (${payload.mood}) vibe.`;
+        statusMsg.className = "mt-2.5 text-center text-xs font-semibold text-emerald-300";
+        statusMsg.classList.remove("hidden");
+      }
+
+      setTimeout(() => {
+        dismissFeedbackModal();
+      }, 950);
+    }
+
+    function maybeTriggerFirstTimeFeedback() {
+      if (firstSplitTriggeredFeedback) return;
+      let alreadySeen = false;
+      try {
+        alreadySeen = localStorage.getItem(FEEDBACK_SEEN_KEY) === "1";
+      } catch {
+        alreadySeen = false;
+      }
+      if (alreadySeen) return;
+
+      firstSplitTriggeredFeedback = true;
+      setTimeout(() => {
+        openFeedbackModal(true);
+      }, 1200);
+    }
 
     function clearIntroTimers() {
       introTimers.forEach(id => clearTimeout(id));
@@ -795,6 +1121,18 @@
       const savedKey = localStorage.getItem("gemini_api_key");
       if (savedKey) {
         document.getElementById("apiKeyInput").value = savedKey;
+      }
+      try {
+        const savedFeedback = JSON.parse(localStorage.getItem(FEEDBACK_DATA_KEY) || "null");
+        if (savedFeedback?.rating) {
+          selectedRating = Number(savedFeedback.rating) || 0;
+          const openBtn = document.getElementById("openFeedbackBtn");
+          if (openBtn && selectedRating > 0) {
+            openBtn.textContent = `${MOOD_SCALE[selectedRating]?.emoji || "⭐"} ${selectedRating}★ Rated`;
+          }
+        }
+      } catch {
+        // Ignore storage errors
       }
       updateBadge(true);
       renderHistoryList();
@@ -1013,12 +1351,14 @@ Expense Note:
         }
         updateBadge(true);
         renderDashboard(parsed, { note: text, saveToHistory: true });
+        maybeTriggerFirstTimeFeedback();
       } catch (err) {
         updateBadge(false);
         const fallback = matchedSample ? matchedSample.demoResponse : localFallbackParse(text);
         renderDashboard(fallback, { note: text, saveToHistory: true });
         errorEl.textContent = `Live AI unavailable (${err.message}). Showing built-in fallback results instead.`;
         errorEl.classList.remove("hidden");
+        maybeTriggerFirstTimeFeedback();
       } finally {
         setLoading(false);
       }
