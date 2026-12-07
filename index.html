@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>₹</text></svg>" />
+  <link rel="icon" href="SPLITMATE AI LOGO.jpg" />
   <title>SplitMate AI — Smart Student Expense & Commute Splitter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,9 +42,136 @@
       transition: opacity 0.25s ease;
     }
 
+    /* 3-Stage Intro Overlay */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.18), transparent 48%),
+        radial-gradient(circle at 60% 62%, rgba(129, 140, 248, 0.16), transparent 52%),
+        rgba(6, 10, 19, 0.95);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+
+    #introOverlay.intro-exit {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.78);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+    }
+
+    #introOverlay[data-stage="1"] .intro-logo-wrap,
+    #introOverlay[data-stage="2"] .intro-logo-wrap {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #introOverlay[data-stage="2"] .intro-logo-wrap {
+      transform: scale(0.84) translateY(-10px);
+    }
+
+    .intro-logo-card {
+      position: relative;
+      width: 19rem;
+      max-width: 82vw;
+      aspect-ratio: 16 / 9;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow:
+        0 0 48px rgba(56, 189, 248, 0.24),
+        0 20px 45px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .intro-logo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .intro-logo-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 48%, rgba(7, 11, 20, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .intro-desc-wrap {
+      max-width: 32rem;
+      text-align: center;
+      margin-top: 1.25rem;
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #introOverlay[data-stage="2"] .intro-desc-wrap {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .intro-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+      transition: width 1.65s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    #introOverlay[data-stage="1"] .intro-progress-fill {
+      width: 45%;
+    }
+
+    #introOverlay[data-stage="2"] .intro-progress-fill {
+      width: 100%;
+    }
+
+    /* Main App Pop-Up Entrance */
+    #appShell {
+      opacity: 0;
+      transform: scale(0.965) translateY(14px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.app-revealed #appShell {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
     @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
       #cursorSpotlight {
         display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #introOverlay,
+      .intro-logo-wrap,
+      .intro-desc-wrap,
+      .intro-progress-fill,
+      #appShell {
+        transition: none !important;
+        animation: none !important;
       }
     }
 
@@ -121,200 +248,294 @@
 <body class="min-h-screen flex flex-col">
   <div id="cursorSpotlight" aria-hidden="true"></div>
 
-  <!-- Navbar -->
-  <header class="glass-header sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-sky-500/20" aria-hidden="true">₹</div>
-        <div>
-          <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
-          <p class="text-xs text-slate-400">Natural-Language Expense &amp; Commute Splitter</p>
-        </div>
-      </div>
+  <!-- 3-Stage Intro Sequence -->
+  <div id="introOverlay" data-stage="0" role="dialog" aria-modal="true" aria-label="Welcome to SplitMate AI">
+    <button type="button" onclick="finishIntro()" class="glass-pill fixed top-5 right-5 text-xs px-3 py-1.5 rounded-full text-slate-300 hover:text-white transition">
+      Skip Intro →
+    </button>
 
-      <div class="flex items-center gap-2">
-        <span id="modeBadge" role="status" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
-          ⚡ Live Gemini AI
-        </span>
-        <button type="button" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsPanel" class="glass-pill text-xs px-3 py-1.5 rounded-lg text-slate-200 font-medium transition">
-          ⚙️ Custom API Key
-        </button>
+    <!-- Stage 1: Custom Logo -->
+    <div class="intro-logo-wrap">
+      <div class="intro-logo-card">
+        <img src="SPLITMATE AI LOGO.jpg" alt="SplitMate AI Logo" />
+        <div class="intro-logo-vignette" aria-hidden="true"></div>
       </div>
     </div>
 
-    <!-- Collapsible API Key Drawer -->
-    <div id="settingsPanel" class="hidden glass-drawer">
-      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="text-xs text-slate-300">
-          <p class="font-semibold text-white">Optional: Use Your Own Gemini 3.5 Flash-Lite Key</p>
-          <p class="text-slate-400">Live AI already works out of the box via proxy. Optionally paste a key from <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">aistudio.google.com</a> to use your own quota.</p>
+    <!-- Stage 2: Project Description -->
+    <div class="intro-desc-wrap">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-[11px] font-medium text-sky-300 mb-3">
+        ⚡ Powered by Gemini AI
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        SplitMate <span class="gradient-text">AI</span>
+      </h2>
+      <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
+        Turn messy college commute &amp; group expense notes into instant, exact settlements and smart budget insights.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-300">
+        <span class="glass-pill px-2.5 py-1 rounded-full">🚇 Metro &amp; Auto Aware</span>
+        <span class="glass-pill px-2.5 py-1 rounded-full">🤝 1-Click Settlements</span>
+        <span class="glass-pill px-2.5 py-1 rounded-full">📊 CSV &amp; AI Coach</span>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-48 h-1 bg-slate-800/80 rounded-full overflow-hidden mt-8" aria-hidden="true">
+      <div class="intro-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Stage 3: Main Application Shell -->
+  <div id="appShell" class="min-h-screen flex flex-col flex-1">
+
+    <!-- Navbar -->
+    <header class="glass-header sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="SPLITMATE AI LOGO.jpg" alt="SplitMate AI" class="h-10 w-auto rounded-lg border border-white/15 object-cover shadow-lg shadow-sky-500/15" />
+          <div>
+            <h1 class="font-bold text-lg tracking-tight leading-none">SplitMate <span class="gradient-text">AI</span></h1>
+            <p class="text-xs text-slate-400">Natural-Language Expense &amp; Commute Splitter</p>
+          </div>
         </div>
+
         <div class="flex items-center gap-2">
-          <label for="apiKeyInput" class="sr-only">Gemini API Key</label>
-          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste AIzaSy... key here" class="glass-input rounded-lg px-3 py-1.5 text-sm text-white w-64 focus:outline-none focus:border-sky-400" />
-          <button type="button" onclick="saveApiKey()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Save</button>
-          <button type="button" onclick="clearApiKey()" class="glass-pill px-2.5 py-1.5 rounded-lg text-slate-300 text-xs transition">Clear</button>
+          <span id="modeBadge" role="status" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+            ⚡ Live Gemini AI
+          </span>
+          <button type="button" onclick="replayIntro()" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium transition" title="Replay 3-stage intro">
+            ✨ Intro
+          </button>
+          <button type="button" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsPanel" class="glass-pill text-xs px-3 py-1.5 rounded-lg text-slate-200 font-medium transition">
+            ⚙️ Custom API Key
+          </button>
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- Main Content -->
-  <main id="mainContent" class="max-w-6xl mx-auto w-full px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- Left Column: Input -->
-    <section aria-label="Expense Input" class="lg:col-span-5 flex flex-col gap-5">
-      <div class="glass rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-2">
-          <label for="expenseNote" class="text-sm font-semibold text-slate-200">Dump Your Messy Notes</label>
+      <!-- Collapsible API Key Drawer -->
+      <div id="settingsPanel" class="hidden glass-drawer">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-300">
+            <p class="font-semibold text-white">Optional: Use Your Own Gemini 3.5 Flash-Lite Key</p>
+            <p class="text-slate-400">Live AI already works out of the box via proxy. Optionally paste a key from <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">aistudio.google.com</a> to use your own quota.</p>
+          </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400">English / Hinglish</span>
-            <button type="button" onclick="clearExpenseNote()" class="text-xs text-slate-400 hover:text-rose-300 underline transition">Clear</button>
+            <label for="apiKeyInput" class="sr-only">Gemini API Key</label>
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste AIzaSy... key here" class="glass-input rounded-lg px-3 py-1.5 text-sm text-white w-64 focus:outline-none focus:border-sky-400" />
+            <button type="button" onclick="saveApiKey()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Save</button>
+            <button type="button" onclick="clearApiKey()" class="glass-pill px-2.5 py-1.5 rounded-lg text-slate-300 text-xs transition">Clear</button>
           </div>
         </div>
-        <textarea id="expenseNote" rows="6" placeholder="Example: Recharged metro smart card for 200. Paid 360 for rolls and cold drinks split equally between Me, Rohan, and Priya. Auto fare 45 to Dum Dum station. Bought practical lab file for 90..." class="glass-input w-full rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
-
-        <!-- Quick Campus & Commute Chips -->
-        <div class="mt-3">
-          <p class="text-xs text-slate-400 mb-1.5">Quick add campus / commute item:</p>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="appendQuickItem('Metro fare ₹40. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Metro ₹40</button>
-            <button type="button" onclick="appendQuickItem('Auto fare ₹30. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Auto ₹30</button>
-            <button type="button" onclick="appendQuickItem('Bus ticket ₹20. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Bus ₹20</button>
-            <button type="button" onclick="appendQuickItem('Canteen snacks ₹120 split between Me and Rohan. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Canteen ₹120</button>
-            <button type="button" onclick="appendQuickItem('Lab printout ₹50. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Printout ₹50</button>
-          </div>
-        </div>
-
-        <!-- Quick Presets -->
-        <div class="mt-3.5">
-          <p class="text-xs text-slate-400 mb-2">Try a 1-click sample scenario:</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="loadSample(0)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-sky-300 transition">🚇 College Commute &amp; Canteen</button>
-            <button type="button" onclick="loadSample(1)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-purple-300 transition">🍕 Weekend Hangout Split</button>
-            <button type="button" onclick="loadSample(2)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-emerald-300 transition">📚 Semester &amp; Hostel Run</button>
-          </div>
-        </div>
-
-        <!-- Action Button -->
-        <button id="analyzeBtn" type="button" onclick="analyzeExpenses()" class="mt-5 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500/90 to-indigo-500/90 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 border border-white/15 flex items-center justify-center gap-2 transition cursor-pointer">
-          <span id="btnText">✨ Parse &amp; Split with AI</span>
-          <div id="btnSpinner" class="spinner hidden" aria-hidden="true"></div>
-        </button>
-        <p id="errorMsg" role="alert" aria-live="polite" class="hidden mt-3 text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg p-2.5 backdrop-blur-md"></p>
       </div>
+    </header>
 
-      <!-- Recent History Card -->
-      <div id="historyCard" class="hidden glass rounded-2xl p-4 text-xs">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">🕒 Recent Splits</h2>
-          <button type="button" onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-rose-300 transition">Clear history</button>
-        </div>
-        <div id="historyList" class="space-y-1.5"></div>
-      </div>
+    <!-- Main Content -->
+    <main id="mainContent" class="max-w-6xl mx-auto w-full px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- How it works card -->
-      <div class="glass rounded-2xl p-5 text-xs text-slate-300 space-y-2">
-        <h2 class="text-sm font-semibold text-slate-100">Why SplitMate AI?</h2>
-        <p>• <strong class="text-white">Zero Manual Forms:</strong> Type expenses the way you text a friend.</p>
-        <p>• <strong class="text-white">Smart Group Splits:</strong> Automatically detects who paid, who participated, and calculates exact settlements.</p>
-        <p>• <strong class="text-white">Commute &amp; Campus Aware:</strong> Separates daily transit (Metro, Auto, Bus) from food, supplies, and hangouts.</p>
-      </div>
-    </section>
-
-    <!-- Right Column: AI Results -->
-    <section aria-label="Expense Breakdown and Settlements" class="lg:col-span-7 flex flex-col gap-5">
-
-      <!-- Empty State -->
-      <div id="emptyState" class="glass rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[420px]">
-        <div class="w-14 h-14 rounded-2xl glass-pill flex items-center justify-center text-2xl mb-4" aria-hidden="true">🧾</div>
-        <h2 class="text-base font-semibold text-slate-200">No Expenses Parsed Yet</h2>
-        <p class="text-sm text-slate-400 max-w-md mt-1">Click one of the sample buttons on the left or type your own daily spending notes, then hit <strong class="text-sky-400">Parse &amp; Split with AI</strong>.</p>
-      </div>
-
-      <!-- Results Dashboard -->
-      <div id="resultsDashboard" class="hidden flex flex-col gap-5">
-
-        <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-          <div class="glass rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Total Group Spend</p>
-            <p id="totalSpend" class="text-2xl font-extrabold text-white mt-1">₹0</p>
-          </div>
-          <div class="glass rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Your Personal Share</p>
-            <p id="myShare" class="text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
-          </div>
-          <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
-            <p class="text-xs text-slate-400">Top Category</p>
-            <p id="topCategory" class="text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
-          </div>
-        </div>
-
-        <!-- Settlements (Who owes whom) -->
+      <!-- Left Column: Input -->
+      <section aria-label="Expense Input" class="lg:col-span-5 flex flex-col gap-5">
         <div class="glass rounded-2xl p-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-semibold text-slate-100">🤝 Smart Settlements</h2>
-              <p class="text-xs text-slate-400">Simplified transfers</p>
+          <div class="flex items-center justify-between mb-2">
+            <label for="expenseNote" class="text-sm font-semibold text-slate-200">Dump Your Messy Notes</label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">English / Hinglish</span>
+              <button type="button" onclick="clearExpenseNote()" class="text-xs text-slate-400 hover:text-rose-300 underline transition">Clear</button>
             </div>
-            <button id="copySettlementsBtn" type="button" onclick="copySettlementsSummary()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-emerald-300 transition">
-              📋 Copy Summary
-            </button>
           </div>
-          <div id="settlementsList" class="space-y-2"></div>
+          <textarea id="expenseNote" rows="6" placeholder="Example: Recharged metro smart card for 200. Paid 360 for rolls and cold drinks split equally between Me, Rohan, and Priya. Auto fare 45 to Dum Dum station. Bought practical lab file for 90..." class="glass-input w-full rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
+
+          <!-- Quick Campus & Commute Chips -->
+          <div class="mt-3">
+            <p class="text-xs text-slate-400 mb-1.5">Quick add campus / commute item:</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="appendQuickItem('Metro fare ₹40. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Metro ₹40</button>
+              <button type="button" onclick="appendQuickItem('Auto fare ₹30. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Auto ₹30</button>
+              <button type="button" onclick="appendQuickItem('Bus ticket ₹20. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Bus ₹20</button>
+              <button type="button" onclick="appendQuickItem('Canteen snacks ₹120 split between Me and Rohan. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Canteen ₹120</button>
+              <button type="button" onclick="appendQuickItem('Lab printout ₹50. ')" class="glass-pill text-[11px] px-2 py-1 rounded-md text-slate-200 transition">+ Printout ₹50</button>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="mt-3.5">
+            <p class="text-xs text-slate-400 mb-2">Try a 1-click sample scenario:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="loadSample(0)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-sky-300 transition">🚇 College Commute &amp; Canteen</button>
+              <button type="button" onclick="loadSample(1)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-purple-300 transition">🍕 Weekend Hangout Split</button>
+              <button type="button" onclick="loadSample(2)" class="glass-pill text-xs px-2.5 py-1.5 rounded-lg text-emerald-300 transition">📚 Semester &amp; Hostel Run</button>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button id="analyzeBtn" type="button" onclick="analyzeExpenses()" class="mt-5 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500/90 to-indigo-500/90 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 border border-white/15 flex items-center justify-center gap-2 transition cursor-pointer">
+            <span id="btnText">✨ Parse &amp; Split with AI</span>
+            <div id="btnSpinner" class="spinner hidden" aria-hidden="true"></div>
+          </button>
+          <p id="errorMsg" role="alert" aria-live="polite" class="hidden mt-3 text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg p-2.5 backdrop-blur-md"></p>
         </div>
 
-        <!-- Categorized Expense Table -->
-        <div class="glass rounded-2xl p-5 overflow-hidden">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-slate-100">📊 Itemized Breakdown</h2>
-            <button type="button" onclick="downloadCSV()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-sky-300 transition">
-              ⬇ Export CSV
-            </button>
+        <!-- Recent History Card -->
+        <div id="historyCard" class="hidden glass rounded-2xl p-4 text-xs">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">🕒 Recent Splits</h2>
+            <button type="button" onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-rose-300 transition">Clear history</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="border-b border-white/10 text-slate-400">
-                  <th scope="col" class="pb-2.5 font-medium">Item</th>
-                  <th scope="col" class="pb-2.5 font-medium">Category</th>
-                  <th scope="col" class="pb-2.5 font-medium">Paid By</th>
-                  <th scope="col" class="pb-2.5 font-medium">Split With</th>
-                  <th scope="col" class="pb-2.5 font-medium text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="expenseTableBody" class="divide-y divide-white/[0.06]"></tbody>
-            </table>
-          </div>
+          <div id="historyList" class="space-y-1.5"></div>
         </div>
 
-        <!-- Category Bars + AI Insight -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- How it works card -->
+        <div class="glass rounded-2xl p-5 text-xs text-slate-300 space-y-2">
+          <h2 class="text-sm font-semibold text-slate-100">Why SplitMate AI?</h2>
+          <p>• <strong class="text-white">Zero Manual Forms:</strong> Type expenses the way you text a friend.</p>
+          <p>• <strong class="text-white">Smart Group Splits:</strong> Automatically detects who paid, who participated, and calculates exact settlements.</p>
+          <p>• <strong class="text-white">Commute &amp; Campus Aware:</strong> Separates daily transit (Metro, Auto, Bus) from food, supplies, and hangouts.</p>
+        </div>
+      </section>
+
+      <!-- Right Column: AI Results -->
+      <section aria-label="Expense Breakdown and Settlements" class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Empty State -->
+        <div id="emptyState" class="glass rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[420px]">
+          <div class="w-14 h-14 rounded-2xl glass-pill flex items-center justify-center text-2xl mb-4" aria-hidden="true">🧾</div>
+          <h2 class="text-base font-semibold text-slate-200">No Expenses Parsed Yet</h2>
+          <p class="text-sm text-slate-400 max-w-md mt-1">Click one of the sample buttons on the left or type your own daily spending notes, then hit <strong class="text-sky-400">Parse &amp; Split with AI</strong>.</p>
+        </div>
+
+        <!-- Results Dashboard -->
+        <div id="resultsDashboard" class="hidden flex flex-col gap-5">
+
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+            <div class="glass rounded-2xl p-4">
+              <p class="text-xs text-slate-400">Total Group Spend</p>
+              <p id="totalSpend" class="text-2xl font-extrabold text-white mt-1">₹0</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <p class="text-xs text-slate-400">Your Personal Share</p>
+              <p id="myShare" class="text-2xl font-extrabold text-sky-400 mt-1">₹0</p>
+            </div>
+            <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
+              <p class="text-xs text-slate-400">Top Category</p>
+              <p id="topCategory" class="text-lg font-bold text-purple-400 mt-1.5 truncate">—</p>
+            </div>
+          </div>
+
+          <!-- Settlements (Who owes whom) -->
           <div class="glass rounded-2xl p-5">
-            <h2 class="text-sm font-semibold text-slate-100 mb-3">📈 Category Split</h2>
-            <div id="categoryBars" class="space-y-3"></div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-100">🤝 Smart Settlements</h2>
+                <p class="text-xs text-slate-400">Simplified transfers</p>
+              </div>
+              <button id="copySettlementsBtn" type="button" onclick="copySettlementsSummary()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-emerald-300 transition">
+                📋 Copy Summary
+              </button>
+            </div>
+            <div id="settlementsList" class="space-y-2"></div>
           </div>
 
-          <div class="glass-coach rounded-2xl p-5">
-            <h2 class="text-sm font-semibold text-indigo-200 mb-2">💡 AI Budget Coach</h2>
-            <p id="aiAdvice" class="text-xs text-slate-100 leading-relaxed"></p>
+          <!-- Categorized Expense Table -->
+          <div class="glass rounded-2xl p-5 overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-slate-100">📊 Itemized Breakdown</h2>
+              <button type="button" onclick="downloadCSV()" class="glass-pill text-xs px-2.5 py-1 rounded-lg text-sky-300 transition">
+                ⬇ Export CSV
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400">
+                    <th scope="col" class="pb-2.5 font-medium">Item</th>
+                    <th scope="col" class="pb-2.5 font-medium">Category</th>
+                    <th scope="col" class="pb-2.5 font-medium">Paid By</th>
+                    <th scope="col" class="pb-2.5 font-medium">Split With</th>
+                    <th scope="col" class="pb-2.5 font-medium text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTableBody" class="divide-y divide-white/[0.06]"></tbody>
+              </table>
+            </div>
           </div>
+
+          <!-- Category Bars + AI Insight -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5">
+              <h2 class="text-sm font-semibold text-slate-100 mb-3">📈 Category Split</h2>
+              <div id="categoryBars" class="space-y-3"></div>
+            </div>
+
+            <div class="glass-coach rounded-2xl p-5">
+              <h2 class="text-sm font-semibold text-indigo-200 mb-2">💡 AI Budget Coach</h2>
+              <p id="aiAdvice" class="text-xs text-slate-100 leading-relaxed"></p>
+            </div>
+          </div>
+
         </div>
+      </section>
+    </main>
 
-      </div>
-    </section>
-  </main>
-
-  <footer class="glass-header py-4 text-center text-xs text-slate-400">
-    Built for <strong class="text-slate-200">Prompt Wars (GDGoC NSEC × Hack2Skill)</strong> • Powered by Google Gemini
-  </footer>
+    <footer class="glass-header py-4 text-center text-xs text-slate-400">
+      Built for <strong class="text-slate-200">Prompt Wars (GDGoC NSEC × Hack2Skill)</strong> • Powered by Google Gemini
+    </footer>
+  </div>
 
   <script>
     const PROXY_URL = "https://splitmate-ai-proxy.sagnik2007hazra.workers.dev";
     const PRIMARY_MODEL = "gemini-3.5-flash-lite";
     const HISTORY_STORAGE_KEY = "splitmate_ai_history_v1";
     let currentParsedData = null;
+    let introTimers = [];
+
+    function clearIntroTimers() {
+      introTimers.forEach(id => clearTimeout(id));
+      introTimers = [];
+    }
+
+    function startIntroSequence() {
+      const overlay = document.getElementById("introOverlay");
+      if (!overlay) {
+        document.body.classList.add("app-revealed");
+        return;
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishIntro();
+        return;
+      }
+
+      clearIntroTimers();
+      document.body.classList.remove("app-revealed");
+      overlay.classList.remove("intro-exit");
+      overlay.setAttribute("data-stage", "0");
+
+      introTimers.push(setTimeout(() => {
+        overlay.setAttribute("data-stage", "1");
+      }, 80));
+
+      introTimers.push(setTimeout(() => {
+        overlay.setAttribute("data-stage", "2");
+      }, 1650));
+
+      introTimers.push(setTimeout(() => {
+        finishIntro();
+      }, 3700));
+    }
+
+    function finishIntro() {
+      clearIntroTimers();
+      const overlay = document.getElementById("introOverlay");
+      if (overlay) {
+        overlay.classList.add("intro-exit");
+      }
+      document.body.classList.add("app-revealed");
+    }
+
+    function replayIntro() {
+      startIntroSequence();
+    }
 
     (function initCursorSpotlight() {
       const spot = document.getElementById("cursorSpotlight");
@@ -400,6 +621,7 @@
     ];
 
     window.addEventListener("DOMContentLoaded", () => {
+      startIntroSequence();
       const savedKey = localStorage.getItem("gemini_api_key");
       if (savedKey) {
         document.getElementById("apiKeyInput").value = savedKey;
